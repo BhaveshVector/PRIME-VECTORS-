@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Database, Key, RefreshCw, Save, Server, Sparkles } from 'lucide-react';
 import { useSolar } from '../context/SolarContext';
-import { apiClient } from '../services/api';
+import { checkBackendHealth } from '../services/api';
 import { maskApiKey, testGeminiConnection } from '../services/gemini';
 
 export function Settings() {
@@ -20,17 +20,20 @@ export function Settings() {
     setTestingConn(true);
     setConnStatus(null);
     try {
-      await apiClient.get('/health', { baseURL: settings.apiBaseUrl, timeout: 3500 });
-      setConnStatus({ ok: true, text: `Connected to ${settings.apiBaseUrl}` });
-      notify('Backend Reachable', 'Health endpoint responded successfully.', 'success');
+      const data = await checkBackendHealth(settings.apiBaseUrl);
+      setConnStatus({
+        ok: true,
+        text: `${data.service} • Vision Ready: ${data.vision_ready ? 'Yes' : 'No'} (${data.model}) • ${data.locations_count} locations`,
+      });
+      notify('Backend Reachable', `${data.service} responded 200 OK.`, 'success');
     } catch {
       setConnStatus({
         ok: false,
-        text: `Backend offline at ${settings.apiBaseUrl}. Using local mock dataset.`,
+        text: `Backend offline or sleeping at ${settings.apiBaseUrl}. Using fallback telemetry.`,
       });
       notify(
         'Backend Offline',
-        'Could not reach API server — staying on local demo data.',
+        'Could not reach API server — using fallback telemetry.',
         'warning'
       );
     } finally {
@@ -171,20 +174,22 @@ export function Settings() {
               <div>
                 <p className="flex items-center gap-1.5 font-semibold text-solar-text">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#5BA898]" />
-                  High-Precision Telemetry
+                  Display Currency
                 </p>
                 <p className="mt-1 text-[11px] text-solar-muted">
-                  Display decimal precision in CAD &amp; ROI tables
+                  INR (₹) matches Jaipur Render backend; USD ($) for US presets
                 </p>
               </div>
-              <input
-                type="checkbox"
-                checked={settings.highPrecisionTelemetry}
+              <select
+                value={settings.currency}
                 onChange={(e) =>
-                  setSettings((s) => ({ ...s, highPrecisionTelemetry: e.target.checked }))
+                  setSettings((s) => ({ ...s, currency: e.target.value }))
                 }
-                className="h-4 w-4 accent-[#5BA898]"
-              />
+                className="rounded-lg border border-solar-border bg-solar-card px-2.5 py-1.5 font-mono text-xs text-solar-text focus:outline-none"
+              >
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+              </select>
             </label>
           </div>
 

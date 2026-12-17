@@ -4,6 +4,9 @@ import {
   Calculator,
   Clock,
   DollarSign,
+  Download,
+  Loader2,
+  Radio,
   RotateCcw,
   ShieldCheck,
   TrendingUp,
@@ -17,10 +20,18 @@ export function FinancialROI() {
     activeBuilding,
     roiParams,
     roiResult,
+    roiSyncing,
     updateRoiParams,
     resetRoiParams,
     panelLayout,
+    useLiveIrradiance,
+    setUseLiveIrradiance,
+    exportCsvFromBackend,
+    settings,
   } = useSolar();
+
+  const isBackendMode = !settings.useMockData;
+  const buildingType = roiParams.buildingType || activeBuilding.buildingType || 'residential';
 
   const investmentVsSavingsData = [
     {
@@ -57,21 +68,49 @@ export function FinancialROI() {
 
   return (
     <div className="space-y-6">
-      {/* Assumptions Disclaimer Banner */}
+      {/* Backend Status & Disclaimer Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BC9C54]/45 bg-[#BC9C54]/12 px-4 py-3 text-xs">
         <div className="flex items-center gap-2.5 text-solar-text">
           <AlertCircle className="h-4 w-4 shrink-0 text-[#B34518]" />
           <span>
-            <strong>Illustrative Financial Estimates:</strong> Sample tariff, subsidy, and escalation figures are configurable planning assumptions and do not represent official current government or utility rates.
+            {roiResult.backendSynced ? (
+              <>
+                <strong>Live Render ROI Engine ({roiResult.yieldSource}):</strong> Computed via{' '}
+                <code className="font-mono">POST /api/calculate-roi</code> using Jaipur tariffs, PM Surya Ghar / 40% WDV Accelerated Depreciation slabs.
+              </>
+            ) : (
+              <>
+                <strong>Illustrative Financial Estimates:</strong> Sample tariff, subsidy, and escalation figures are configurable planning assumptions.
+              </>
+            )}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => updateRoiParams({ systemCapacityKw: panelLayout.installedCapacityKw })}
-          className="rounded-lg bg-[#080809] px-3 py-1.5 font-medium text-[#FEFEFE] transition hover:bg-[#32554F]"
-        >
-          Sync Layout ({panelLayout.installedCapacityKw} kW)
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {roiSyncing && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#32554F]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              Syncing Render...
+            </span>
+          )}
+          {isBackendMode && (
+            <button
+              type="button"
+              onClick={exportCsvFromBackend}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#32554F]/40 bg-[#FEFEFE] px-3 py-1.5 font-medium text-[#32554F] transition hover:bg-[#EDF1EE]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export Backend CSV
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => updateRoiParams({ systemCapacityKw: panelLayout.installedCapacityKw })}
+            className="rounded-lg bg-[#080809] px-3 py-1.5 font-medium text-[#FEFEFE] transition hover:bg-[#32554F]"
+          >
+            Sync Layout ({panelLayout.installedCapacityKw} kW)
+          </button>
+        </div>
       </div>
 
       {/* Top Financial Summary KPIs */}
@@ -82,7 +121,9 @@ export function FinancialROI() {
             {formatCurrency(roiResult.netInvestment)}
           </p>
           <p className="mt-1 text-[11px] text-solar-muted">
-            After {formatCurrency(roiResult.subsidyAmount)} est. subsidy
+            {roiResult.taxBenefitAmount > 0
+              ? `After ${formatCurrency(roiResult.taxBenefitAmount, { compact: true })} AD tax shield`
+              : `After ${formatCurrency(roiResult.subsidyAmount, { compact: true })} subsidy`}
           </p>
         </div>
 
@@ -92,7 +133,7 @@ export function FinancialROI() {
             {formatCurrency(roiResult.netAnnualBenefit)}
           </p>
           <p className="mt-1 text-[11px] text-solar-muted">
-            Year-1 savings + export − O&amp;M
+            Year-1 bill savings + tax shield
           </p>
         </div>
 
@@ -148,6 +189,57 @@ export function FinancialROI() {
             </div>
 
             <div className="mt-4 space-y-3.5 text-xs">
+              {isBackendMode && (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block font-medium text-solar-muted">
+                        Building Category
+                      </label>
+                      <select
+                        value={buildingType}
+                        onChange={(e) => updateRoiParams({ buildingType: e.target.value })}
+                        className="w-full rounded-lg border border-solar-border bg-solar-secondary px-2.5 py-2 text-xs text-solar-text focus:border-[#32554F] focus:outline-none"
+                      >
+                        <option value="residential">Residential (PM Surya Ghar)</option>
+                        <option value="industrial">Industrial (40% WDV AD)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-medium text-solar-muted">
+                        Monthly Bill (₹)
+                      </label>
+                      <input
+                        type="number"
+                        step="500"
+                        min="500"
+                        value={roiParams.monthlyBillInr ?? 4500}
+                        onChange={handleNumberChange('monthlyBillInr')}
+                        className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 font-mono text-solar-text focus:border-[#32554F] focus:bg-solar-card focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex cursor-pointer items-center justify-between rounded-lg border border-solar-border bg-solar-secondary/60 px-3 py-2.5">
+                    <div>
+                      <p className="flex items-center gap-1.5 font-medium text-solar-text">
+                        <Radio className="h-3.5 w-3.5 text-[#5BA898]" />
+                        Live PVGIS 5.3 Irradiance
+                      </p>
+                      <p className="text-[10px] text-solar-muted">
+                        Fetch real satellite solar yield by lat/lng
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={useLiveIrradiance}
+                      onChange={(e) => setUseLiveIrradiance(e.target.checked)}
+                      className="h-4 w-4 accent-[#32554F]"
+                    />
+                  </label>
+                </>
+              )}
+
               <div>
                 <label className="mb-1 block font-medium text-solar-muted">
                   System Capacity (kW)
@@ -156,7 +248,7 @@ export function FinancialROI() {
                   type="number"
                   step="0.5"
                   min="1"
-                  value={roiParams.systemCapacityKw}
+                  value={roiResult.capacityKw || roiParams.systemCapacityKw}
                   onChange={handleNumberChange('systemCapacityKw')}
                   className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 font-mono text-solar-text focus:border-[#32554F] focus:bg-solar-card focus:outline-none"
                 />
@@ -179,11 +271,11 @@ export function FinancialROI() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block font-medium text-solar-muted">
-                    Grid Tariff ($/kWh)
+                    Grid Tariff ({settings.currency === 'INR' ? '₹' : '$'}/kWh)
                   </label>
                   <input
                     type="number"
-                    step="0.01"
+                    step="0.1"
                     min="0"
                     value={roiParams.electricityTariffUsd}
                     onChange={handleNumberChange('electricityTariffUsd')}
@@ -192,61 +284,17 @@ export function FinancialROI() {
                 </div>
                 <div>
                   <label className="mb-1 block font-medium text-solar-muted">
-                    Export Tariff ($/kWh)
+                    Install Cost ({settings.currency === 'INR' ? '₹' : '$'}/kW)
                   </label>
                   <input
                     type="number"
-                    step="0.005"
-                    min="0"
-                    value={roiParams.exportTariffUsd}
-                    onChange={handleNumberChange('exportTariffUsd')}
-                    className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 font-mono text-solar-text focus:border-[#32554F] focus:bg-solar-card focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block font-medium text-solar-muted">
-                    Install Cost ($/kW)
-                  </label>
-                  <input
-                    type="number"
-                    step="25"
+                    step="100"
                     min="100"
                     value={roiParams.installCostPerKwUsd}
                     onChange={handleNumberChange('installCostPerKwUsd')}
                     className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 font-mono text-solar-text focus:border-[#32554F] focus:bg-solar-card focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label className="mb-1 block font-medium text-solar-muted">
-                    Est. Subsidy (%)
-                  </label>
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    max="80"
-                    value={roiParams.subsidyPct}
-                    onChange={handleNumberChange('subsidyPct')}
-                    className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 font-mono text-solar-text focus:border-[#32554F] focus:bg-solar-card focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block font-medium text-solar-muted">
-                  Annual Maintenance Cost ($/yr)
-                </label>
-                <input
-                  type="number"
-                  step="50"
-                  min="0"
-                  value={roiParams.annualMaintenanceUsd}
-                  onChange={handleNumberChange('annualMaintenanceUsd')}
-                  className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 font-mono text-solar-text focus:border-[#32554F] focus:bg-solar-card focus:outline-none"
-                />
               </div>
             </div>
           </div>
@@ -265,13 +313,21 @@ export function FinancialROI() {
                 </span>
               </div>
               <div className="flex justify-between py-2">
-                <span className="text-solar-muted">Subsidy Amount (Est.)</span>
+                <span className="text-solar-muted">PM Surya Ghar Subsidy</span>
                 <span className="font-mono text-[#5BA898]">
                   − {formatCurrency(roiResult.subsidyAmount)}
                 </span>
               </div>
+              {roiResult.taxBenefitAmount > 0 && (
+                <div className="flex justify-between py-2">
+                  <span className="text-solar-muted">5-Yr WDV Tax Benefit (Sec 33)</span>
+                  <span className="font-mono text-[#5BA898]">
+                    − {formatCurrency(roiResult.taxBenefitAmount)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between py-2">
-                <span className="text-solar-muted">Net Investment</span>
+                <span className="text-solar-muted">Net Effective Cost</span>
                 <span className="font-mono font-semibold text-[#8C6D2E]">
                   {formatCurrency(roiResult.netInvestment)}
                 </span>
@@ -283,19 +339,15 @@ export function FinancialROI() {
                 </span>
               </div>
               <div className="flex justify-between py-2">
-                <span className="text-solar-muted">Annual Export Credits (Yr 1)</span>
+                <span className="text-solar-muted">
+                  {roiResult.backendSynced ? 'Yr-1 Tax Depreciation Shield' : 'Yr-1 Export Credits'}
+                </span>
                 <span className="font-mono text-[#5BA898]">
                   {formatCurrency(roiResult.annualExportCredits)}
                 </span>
               </div>
-              <div className="flex justify-between py-2">
-                <span className="text-solar-muted">Annual Maintenance Cost</span>
-                <span className="font-mono text-[#B34518]">
-                  − {formatCurrency(roiResult.annualMaintenanceCost)}
-                </span>
-              </div>
               <div className="flex justify-between py-2.5">
-                <span className="font-semibold text-solar-text">Net Annual Benefit</span>
+                <span className="font-semibold text-solar-text">Net Annual Benefit (Yr 1)</span>
                 <span className="font-mono font-semibold text-[#32554F]">
                   {formatCurrency(roiResult.netAnnualBenefit)}
                 </span>
@@ -344,7 +396,7 @@ export function FinancialROI() {
               </div>
               <div className="mt-2 flex justify-between font-mono text-[11px] text-solar-muted">
                 <span className="text-[#B34518]">
-                  Yr 0 (−{formatCurrency(roiResult.netInvestment, { compact: true })})
+                  Yr 0 (−{formatCurrency(roiResult.upfrontOutlay || roiResult.netInvestment, { compact: true })})
                 </span>
                 <span className="font-semibold text-[#8C6D2E]">
                   Break-Even: Yr {roiResult.estimatedPaybackYears}
@@ -364,7 +416,7 @@ export function FinancialROI() {
                   25-Year Cumulative Cash Flow
                 </h3>
                 <p className="text-xs text-solar-muted">
-                  Net cumulative balance factoring panel degradation (0.5%/yr) &amp; tariff growth (2.5%/yr)
+                  Net cumulative balance factoring panel degradation &amp; tariff escalation
                 </p>
               </div>
             </div>
@@ -408,7 +460,7 @@ export function FinancialROI() {
                 Annual Energy Savings Trajectory
               </h3>
               <p className="mb-3 text-xs text-solar-muted">
-                Yearly self-consumption &amp; net-metering revenue
+                Yearly electricity bill savings &amp; tax depreciation shield
               </p>
               <SolarChart
                 type="line"
@@ -418,8 +470,8 @@ export function FinancialROI() {
                 showLegend
                 yFormatter={(v) => formatCurrency(v, { compact: true })}
                 series={[
-                  { key: 'annualSavings', label: 'Self-Consumption', color: '#32554F' },
-                  { key: 'exportCredits', label: 'Export Credits', color: '#BC9C54' },
+                  { key: 'annualSavings', label: 'Bill Savings', color: '#32554F' },
+                  { key: 'exportCredits', label: 'Tax / Export Benefit', color: '#BC9C54' },
                 ]}
               />
             </div>

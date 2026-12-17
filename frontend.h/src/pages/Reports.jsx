@@ -152,15 +152,15 @@ export function Reports() {
     addSectionTitle('4. Financial ROI & Payback Summary (Illustrative Estimates)');
     addKeyValueRow(
       'Total CapEx:',
-      formatCurrency(roiResult.totalInstallCost),
+      formatCurrency(roiResult.totalInstallCost, { asciiSafe: true }),
       'Est. Subsidy Offset:',
-      formatCurrency(roiResult.subsidyAmount)
+      formatCurrency(roiResult.subsidyAmount, { asciiSafe: true })
     );
     addKeyValueRow(
       'Net Investment:',
-      formatCurrency(roiResult.netInvestment),
+      formatCurrency(roiResult.netInvestment, { asciiSafe: true }),
       'Net Annual Benefit:',
-      formatCurrency(roiResult.netAnnualBenefit)
+      formatCurrency(roiResult.netAnnualBenefit, { asciiSafe: true })
     );
     addKeyValueRow(
       'Est. Payback Period:',
@@ -170,9 +170,9 @@ export function Reports() {
     );
     addKeyValueRow(
       '25-Yr Gross Savings:',
-      formatCurrency(roiResult.projected25YearSavings),
+      formatCurrency(roiResult.projected25YearSavings, { asciiSafe: true }),
       '25-Yr Net Profit:',
-      formatCurrency(roiResult.net25YearProfit)
+      formatCurrency(roiResult.net25YearProfit, { asciiSafe: true })
     );
 
     doc.setFont('helvetica', 'italic');

@@ -18,6 +18,7 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
     notifications,
     markAllNotificationsRead,
     settings,
+    backendHealth,
   } = useSolar();
 
   const [showNotifs, setShowNotifs] = useState(false);
@@ -77,7 +78,13 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
             <>
               <Radio className="h-3 w-3" />
               <span>
-                {settings.useMockData ? 'Demo Telemetry' : 'API Connected'}
+                {settings.useMockData
+                  ? 'Demo Telemetry'
+                  : backendHealth?.ok
+                    ? 'Render API Live'
+                    : backendHealth?.ok === false
+                      ? 'Backend Fallback'
+                      : 'Connecting API...'}
               </span>
             </>
           )}

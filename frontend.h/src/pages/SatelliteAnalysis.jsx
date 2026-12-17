@@ -52,7 +52,7 @@ export function SatelliteAnalysis() {
     reader.onload = async () => {
       const dataUrl = String(reader.result || '');
       const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      await runGeminiVisionAnalysis({ base64, mimeType: file.type });
+      await runGeminiVisionAnalysis({ file, base64, mimeType: file.type });
     };
     reader.readAsDataURL(file);
     e.target.value = '';
