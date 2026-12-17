@@ -1,6 +1,7 @@
 import base64
 import csv
 import io
+import logging
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
@@ -66,6 +67,7 @@ def test_pm_surya_ghar_residential_slabs():
             "usable_percent": 100,
             "building_type": "residential",
             "monthly_bill_inr": 5000,
+            "size_to_bill": False,
         },
     )
     assert r_1_65.status_code == 200
@@ -83,6 +85,7 @@ def test_pm_surya_ghar_residential_slabs():
             "usable_percent": 100,
             "building_type": "residential",
             "monthly_bill_inr": 8000,
+            "size_to_bill": False,
         },
     )
     assert r_2_75.status_code == 200
@@ -98,12 +101,39 @@ def test_pm_surya_ghar_residential_slabs():
             "usable_percent": 100,
             "building_type": "residential",
             "monthly_bill_inr": 10000,
+            "size_to_bill": False,
         },
     )
     assert r_3_3.status_code == 200
     b_3_3 = r_3_3.json()
     assert b_3_3["capacity_kw"] == 3.3
     assert b_3_3["subsidy_inr"] == 78000
+
+
+def test_calculate_roi_size_to_bill_behavior():
+    base_payload = {
+        "area_sqm": 120,
+        "usable_percent": 78,
+        "building_type": "residential",
+        "monthly_bill_inr": 4500,
+    }
+    # Default size_to_bill=True caps 120 sqm roof (36 panels) to 4.5 kW demand -> 8 panels (4.4 kW)
+    res_sized = client.post("/api/calculate-roi", json=base_payload)
+    assert res_sized.status_code == 200
+    sized = res_sized.json()
+    assert sized["panel_count"] == 8
+    assert sized["capacity_kw"] == 4.4
+    assert sized["payback_years"] < 5.0
+
+    # size_to_bill=False uses full roof limit -> 36 panels (19.8 kW)
+    res_max = client.post(
+        "/api/calculate-roi", json={**base_payload, "size_to_bill": False}
+    )
+    assert res_max.status_code == 200
+    maxed = res_max.json()
+    assert maxed["panel_count"] == 36
+    assert maxed["capacity_kw"] == 19.8
+    assert maxed["payback_years"] == 15.6
 
 
 def test_industrial_wdv_ad_schedule():
@@ -270,8 +300,9 @@ def test_analyze_roof_fallbacks_and_upload_oversize(monkeypatch):
     assert res_upload_big.json()["source"] == "mock_fallback"
 
 
-def test_analyze_roof_gemini_success_and_exception(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-test")
+def test_analyze_roof_gemini_success_and_exception(monkeypatch, caplog):
+    secret_key = "AIzaFakeSecretKey1234567890"
+    monkeypatch.setenv("GEMINI_API_KEY", secret_key)
     captured = []
 
     class FakeInteractions:
@@ -294,10 +325,13 @@ def test_analyze_roof_gemini_success_and_exception(monkeypatch):
     assert res_json.status_code == 200
     body = res_json.json()
     assert body["source"] == "gemini_vision"
+    assert body["model_used"] == "gemini-3.5-flash-lite"
+    assert "error_reason" not in body
     assert body["usable_percent"] == 100.0
     assert body["obstacles"] == ["Water Tank", "Parapet Wall"]
     assert body["shadow_risk"] == "Medium"
     assert captured[0]["model"] == "gemini-3.5-flash-lite"
+    assert captured[0]["api_version"] == "v1beta"
     assert captured[0]["store"] is False
 
     res_upload = client.post(
@@ -305,11 +339,14 @@ def test_analyze_roof_gemini_success_and_exception(monkeypatch):
         files={"file": ("roof.png", TINY_PNG_BYTES, "image/png")},
     )
     assert res_upload.status_code == 200
-    assert res_upload.json()["source"] == "gemini_vision"
+    upload_body = res_upload.json()
+    assert upload_body["source"] == "gemini_vision"
+    assert upload_body["model_used"] == "gemini-3.5-flash-lite"
+    assert "error_reason" not in upload_body
 
     class FailingInteractions:
         def create(self, **kwargs):
-            raise RuntimeError("Simulated Gemini outage")
+            raise ValueError(f"Bad request with key={secret_key}")
 
     class FailingClient:
         def __init__(self, api_key: str):
@@ -317,9 +354,143 @@ def test_analyze_roof_gemini_success_and_exception(monkeypatch):
 
     monkeypatch.setattr(vision_svc.genai, "Client", FailingClient)
 
-    res_err = client.post("/api/analyze-roof", json={"image_base64": TINY_PNG_B64})
+    with caplog.at_level(logging.WARNING, logger="solar_roi.vision"):
+        res_err = client.post("/api/analyze-roof", json={"image_base64": TINY_PNG_B64})
     assert res_err.status_code == 200
-    assert res_err.json()["source"] == "safety_fallback"
+    err_body = res_err.json()
+    assert err_body["source"] == "safety_fallback"
+    assert err_body["error_reason"].startswith("ValueError:")
+    assert secret_key not in err_body["error_reason"]
+    assert secret_key not in caplog.text
+    assert "stage=gemini_primary" in caplog.text
+    assert "model=gemini-3.5-flash-lite" in caplog.text
+
+
+def test_analyze_roof_retry_fallback_model_on_404_and_503(monkeypatch, caplog):
+    secret_key = "AIzaFakeRetrySecret987654321"
+    monkeypatch.setenv("GEMINI_API_KEY", secret_key)
+
+    # Case 1: Primary 503 ServiceUnavailable -> retries once with gemini-4-hydrogen and succeeds
+    calls_503 = []
+
+    class ServiceUnavailable503Error(Exception):
+        code = 503
+
+    class RetrySuccessInteractions:
+        def create(self, **kwargs):
+            calls_503.append(kwargs)
+            if kwargs["model"] == "gemini-3.5-flash-lite":
+                raise ServiceUnavailable503Error("503 ServiceUnavailable model overloaded")
+            return SimpleNamespace(
+                output_text='{"usable_percent": 82.5, "obstacles": ["Water Tank"], "shadow_risk": "Low"}'
+            )
+
+    class RetrySuccessClient:
+        def __init__(self, api_key: str):
+            self.interactions = RetrySuccessInteractions()
+
+    monkeypatch.setattr(vision_svc.genai, "Client", RetrySuccessClient)
+
+    with caplog.at_level(logging.WARNING, logger="solar_roi.vision"):
+        res_retry = client.post(
+            "/api/analyze-roof-upload",
+            files={"file": ("roof.png", TINY_PNG_BYTES, "image/png")},
+        )
+    assert res_retry.status_code == 200
+    retry_body = res_retry.json()
+    assert retry_body["source"] == "gemini_vision"
+    assert retry_body["model_used"] == "gemini-4-hydrogen"
+    assert "error_reason" not in retry_body
+    assert retry_body["usable_percent"] == 82.5
+    assert [c["model"] for c in calls_503] == [
+        "gemini-3.5-flash-lite",
+        "gemini-4-hydrogen",
+    ]
+    assert all(c["api_version"] == "v1beta" and c["store"] is False for c in calls_503)
+    assert "stage=gemini_primary_retry" in caplog.text
+    assert "next_model=gemini-4-hydrogen" in caplog.text
+
+    # Case 2: Primary 404 NotFound AND fallback model also fails -> safety_fallback with error_reason
+    caplog.clear()
+    calls_404 = []
+
+    class NotFound404Error(Exception):
+        code = 404
+
+    class BothFailInteractions:
+        def create(self, **kwargs):
+            calls_404.append(kwargs["model"])
+            if kwargs["model"] == "gemini-3.5-flash-lite":
+                raise NotFound404Error(f"404 NotFound for key={secret_key}")
+            raise ServiceUnavailable503Error("503 ServiceUnavailable on fallback")
+
+    class BothFailClient:
+        def __init__(self, api_key: str):
+            self.interactions = BothFailInteractions()
+
+    monkeypatch.setattr(vision_svc.genai, "Client", BothFailClient)
+
+    with caplog.at_level(logging.WARNING, logger="solar_roi.vision"):
+        res_fail = client.post("/api/analyze-roof", json={"image_base64": TINY_PNG_B64})
+    assert res_fail.status_code == 200
+    fail_body = res_fail.json()
+    assert fail_body["source"] == "safety_fallback"
+    assert fail_body["error_reason"] == "ServiceUnavailable503Error: 503 ServiceUnavailable on fallback"
+    assert calls_404 == ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
+    assert secret_key not in caplog.text
+    assert "stage=gemini_fallback_model" in caplog.text
+    assert "model=gemini-4-hydrogen" in caplog.text
+
+
+def test_analyze_roof_empty_output_retries_fallback_model(monkeypatch, caplog):
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-empty-output-key")
+    calls = []
+
+    class EmptyThenSuccessInteractions:
+        def create(self, **kwargs):
+            calls.append(kwargs["model"])
+            if kwargs["model"] == "gemini-3.5-flash-lite":
+                return SimpleNamespace(output_text="", status="incomplete")
+            return SimpleNamespace(
+                output_text='{"usable_percent": 75, "obstacles": ["Parapet Wall"], "shadow_risk": "Low"}'
+            )
+
+    class EmptyThenSuccessClient:
+        def __init__(self, api_key: str):
+            self.interactions = EmptyThenSuccessInteractions()
+
+    monkeypatch.setattr(vision_svc.genai, "Client", EmptyThenSuccessClient)
+
+    with caplog.at_level(logging.WARNING, logger="solar_roi.vision"):
+        res = client.post("/api/analyze-roof", json={"image_base64": TINY_PNG_B64})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["source"] == "gemini_vision"
+    assert body["model_used"] == "gemini-4-hydrogen"
+    assert "error_reason" not in body
+    assert calls == ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
+    assert "EmptyInteractionOutputError" in caplog.text
+    assert "status=incomplete" in caplog.text
+
+    # If fallback model also returns empty output_text, return safety_fallback with error_reason
+    caplog.clear()
+
+    class AlwaysEmptyInteractions:
+        def create(self, **kwargs):
+            return SimpleNamespace(output_text=None, status="failed")
+
+    class AlwaysEmptyClient:
+        def __init__(self, api_key: str):
+            self.interactions = AlwaysEmptyInteractions()
+
+    monkeypatch.setattr(vision_svc.genai, "Client", AlwaysEmptyClient)
+
+    res_empty = client.post("/api/analyze-roof", json={"image_base64": TINY_PNG_B64})
+    assert res_empty.status_code == 200
+    empty_body = res_empty.json()
+    assert empty_body["source"] == "safety_fallback"
+    assert "EmptyInteractionOutputError" in empty_body["error_reason"]
+    assert "gemini-4-hydrogen" in empty_body["error_reason"]
 
 
 def test_export_csv():

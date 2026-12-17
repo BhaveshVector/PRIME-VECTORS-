@@ -17,8 +17,8 @@ from services.vision import (
     MODEL_NAME,
     analyze_roof_base64,
     analyze_roof_image_bytes,
-    fallback_roof_response,
     is_vision_ready,
+    log_and_fallback,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -47,6 +47,7 @@ class ROIRequest(BaseModel):
     tax_rate: Optional[float] = Field(None, ge=0, le=1)
     put_to_use_180_days: bool = True
     use_live_irradiance: bool = False
+    size_to_bill: bool = True
 
 
 class AnalyzeRoofRequest(BaseModel):
@@ -80,6 +81,7 @@ def _compute_roi(data: ROIRequest) -> Dict[str, Any]:
         yield_source=yield_source,
         tax_rate=data.tax_rate,
         put_to_use_180_days=data.put_to_use_180_days,
+        size_to_bill=data.size_to_bill,
     )
 
 
@@ -117,11 +119,13 @@ async def analyze_roof_upload(
 ):
     try:
         image_bytes = await file.read(MAX_IMAGE_BYTES + 1)
-    except Exception:
-        return fallback_roof_response("safety_fallback")
-
-    if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
-        return fallback_roof_response("mock_fallback")
+    except Exception as exc:
+        return log_and_fallback(
+            stage="read_upload",
+            model="none",
+            source="safety_fallback",
+            exc=exc,
+        )
 
     return analyze_roof_image_bytes(
         image_bytes=image_bytes,

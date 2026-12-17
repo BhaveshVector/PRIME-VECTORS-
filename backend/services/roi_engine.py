@@ -42,13 +42,22 @@ def calculate_roi_metrics(
     yield_source: str,
     tax_rate: Optional[float] = None,
     put_to_use_180_days: bool = True,
+    size_to_bill: bool = True,
 ) -> Dict[str, Any]:
     """Pure ROI calculation for residential and industrial rooftop solar systems."""
     usable_area = area_sqm * (usable_percent / 100.0)
     panel_area = cfg["panel_area_with_spacing_sqm"]
     panel_kw = cfg["panel_watt_w"] / 1000.0
+    tariff_per_kwh = cfg["tariff_rates_inr"][building_type]
 
-    panel_count = max(1, int((usable_area / panel_area) + 1e-9))
+    roof_panel_limit = int((usable_area / panel_area) + 1e-9)
+    if size_to_bill and tariff_per_kwh > 0 and annual_yield_per_kw > 0:
+        demand_kw = (monthly_bill_inr * 12) / tariff_per_kwh / annual_yield_per_kw
+        bill_panel_limit = int((demand_kw / panel_kw) + 1e-9)
+        panel_count = max(1, min(roof_panel_limit, bill_panel_limit))
+    else:
+        panel_count = max(1, roof_panel_limit)
+
     capacity_kw = round(panel_count * panel_kw, 2)
     annual_kwh = round(capacity_kw * annual_yield_per_kw, 1)
 
@@ -83,7 +92,6 @@ def calculate_roi_metrics(
     payback_years = 0.0 if upfront_outlay == 0 else 25.0
     payback_found = upfront_outlay == 0
 
-    tariff_per_kwh = cfg["tariff_rates_inr"][building_type]
     max_annual_bill_savings = monthly_bill_inr * 12
     year1_savings = min(annual_kwh * tariff_per_kwh, max_annual_bill_savings)
 

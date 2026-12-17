@@ -83,36 +83,37 @@ Supports PM Surya Ghar residential subsidies, 5-year 40% WDV Accelerated Depreci
   "lng": 75.7788,
   "tax_rate": 0.25,
   "put_to_use_180_days": true,
-  "use_live_irradiance": false
+  "use_live_irradiance": false,
+  "size_to_bill": true
 }
 ```
 
 **Sample Response (`200 OK`):**
 ```json
 {
-  "panel_count": 36,
-  "capacity_kw": 19.8,
-  "annual_kwh": 29700.0,
+  "panel_count": 8,
+  "capacity_kw": 4.4,
+  "annual_kwh": 6600.0,
   "annual_yield_per_kw": 1500.0,
   "yield_source": "jaipur_default",
-  "installation_cost": 1089000,
+  "installation_cost": 242000,
   "subsidy_inr": 78000,
   "tax_benefit_inr": 0,
   "ad_tax_savings_5yr_inr": 0,
-  "net_cost": 1011000,
-  "payback_years": 15.6,
-  "co2_saved_tons": 608.9,
+  "net_cost": 164000,
+  "payback_years": 3.0,
+  "co2_saved_tons": 135.3,
   "yearly_cashflow": [
     {
       "year": 1,
-      "savings_inr": 54000,
+      "savings_inr": 52800,
       "tax_saving_inr": 0,
-      "cumulative_cashflow_inr": -957000
+      "cumulative_cashflow_inr": -111200
     }
   ]
 }
 ```
-*(Note: `yearly_cashflow` contains 25 entries for years `1` through `25`; `yield_source` is `"pvgis_5_3"` when `use_live_irradiance` is `true` and PVGIS succeeds, or `"jaipur_default"` otherwise.)*
+*(Note: `size_to_bill: true` caps capacity to estimated annual bill demand with a minimum of 1 panel; pass `size_to_bill: false` for pure max-roof capacity. `yearly_cashflow` contains 25 entries for years `1` through `25`; `yield_source` is `"pvgis_5_3"` when `use_live_irradiance` is `true` and PVGIS succeeds, or `"jaipur_default"` otherwise.)*
 
 ---
 
@@ -134,10 +135,11 @@ Accepts raw base64 or a `data:image/...;base64,...` data URL (`image/jpeg`, `ima
   "usable_percent": 78,
   "obstacles": ["Parapet Wall", "Water Tank"],
   "shadow_risk": "Low",
-  "source": "gemini_vision"
+  "source": "gemini_vision",
+  "model_used": "gemini-3.5-flash-lite"
 }
 ```
-*(Fallback `source` values: `"mock_fallback"` when key/image is missing, invalid, or >5 MB; `"safety_fallback"` if Gemini call/parsing fails.)*
+*(Fallback `source` values: `"mock_fallback"` when key/image is missing, invalid, or >5 MB; `"safety_fallback"` if Gemini call/parsing fails, with a sanitized `"error_reason"` field on fallback responses.)*
 
 ---
 
