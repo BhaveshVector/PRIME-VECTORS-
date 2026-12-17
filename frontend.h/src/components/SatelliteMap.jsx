@@ -38,8 +38,8 @@ function MapController({ center, zoom, mapRef }) {
 }
 
 /**
- * Interactive Geospatial Rooftop Map with graceful OpenStreetMap & Illustrative Aerial fallback.
- * Never displays a fake live satellite link when no satellite API key is configured.
+ * Interactive Geospatial Rooftop Map styled with the Obsidian, Alabaster, Mineral Teal,
+ * Ochre, and Terracotta editorial palette, with graceful OSM & Illustrative Aerial fallback.
  */
 export function SatelliteMap({
   building,
@@ -58,7 +58,7 @@ export function SatelliteMap({
   const hasRealSatelliteKey = Boolean(satelliteTileUrl && satelliteApiKey);
 
   const [internalLayer, setInternalLayer] = useState(
-    hasRealSatelliteKey ? 'satellite-api' : 'osm-dark'
+    hasRealSatelliteKey ? 'satellite-api' : 'esri-satellite'
   );
   const [tileOfflineFallback, setTileOfflineFallback] = useState(false);
   const [localZoom, setLocalZoom] = useState(18);
@@ -75,7 +75,6 @@ export function SatelliteMap({
     [building.coordinates.lat, building.coordinates.lng]
   );
 
-  // Compute approximate lat/lng positions for obstacles inside the roof polygon
   const obstacleCoords = useMemo(() => {
     const { widthM, depthM } = building.roof.dimensions;
     const poly = building.roof.polygon;
@@ -95,7 +94,6 @@ export function SatelliteMap({
     }));
   }, [building]);
 
-  // Measurement axis line across top edge of polygon
   const measurementLine = useMemo(() => {
     const p = building.roof.polygon;
     if (!p || p.length < 2) return [];
@@ -131,57 +129,64 @@ export function SatelliteMap({
     if (activeLayer === 'satellite-api' && hasRealSatelliteKey) {
       return satelliteTileUrl.replace('{apikey}', satelliteApiKey);
     }
+    if (activeLayer === 'esri-satellite') {
+      return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    }
+    if (activeLayer === 'osm-dark') {
+      return 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+    }
     if (activeLayer === 'osm-standard') {
       return 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     }
-    return 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+    return 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
   }, [activeLayer, hasRealSatelliteKey, satelliteTileUrl, satelliteApiKey]);
+
+  const tileAttribution = useMemo(() => {
+    if (activeLayer === 'esri-satellite') {
+      return 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics';
+    }
+    return '&copy; OpenStreetMap contributors &copy; CARTO';
+  }, [activeLayer]);
 
   const illustrativeScale = 1 + (localZoom - 18) * 0.16;
 
   return (
     <div
-      className="relative overflow-hidden rounded-xl border border-solar-border bg-[#0A1120]"
+      className="relative overflow-hidden rounded-xl border border-solar-border bg-[#EDF1EE]"
       style={{ height }}
     >
       {showIllustrativeCanvas ? (
-        /* Illustrative Aerial Rooftop Fallback Canvas */
-        <div className="bg-tech-grid relative flex h-full w-full items-center justify-center overflow-hidden bg-[#09111E]">
-          {/* Simulated surrounding urban parcel blocks */}
+        /* Illustrative Architectural Aerial Fallback Canvas */
+        <div className="bg-tech-grid relative flex h-full w-full items-center justify-center overflow-hidden bg-[#EEF2EF]">
           <div
             className="relative flex items-center justify-center transition-transform duration-300"
             style={{ transform: `scale(${illustrativeScale})` }}
           >
-            {/* Outer parcel */}
-            <div className="relative flex h-[280px] w-[420px] items-center justify-center rounded-lg border border-slate-700/40 bg-[#0D1729]/80 p-8">
-              {/* Road markings */}
-              <div className="pointer-events-none absolute -bottom-10 left-0 right-0 h-6 border-t border-dashed border-slate-600/30" />
+            <div className="relative flex h-[280px] w-[420px] items-center justify-center rounded-lg border border-[#B0C0B5] bg-[#FEFEFE]/85 p-8 shadow-sm">
+              <div className="pointer-events-none absolute -bottom-10 left-0 right-0 h-6 border-t border-dashed border-[#B0C0B5]" />
 
-              {/* Building Roof Footprint */}
               <div
                 className={`relative flex items-center justify-center rounded border-2 transition-all ${
                   showBoundary
-                    ? 'border-solar-amber bg-[#162338] shadow-[0_0_30px_rgba(245,185,66,0.14)]'
-                    : 'border-slate-500/40 bg-[#162338]'
+                    ? 'border-[#BC9C54] bg-[#32554F]/10 shadow-glow'
+                    : 'border-[#B0C0B5] bg-[#EDF1EE]'
                 }`}
                 style={{ width: '270px', height: '190px' }}
               >
-                {/* Solar zone shading */}
-                <div className="inset-3 absolute rounded-sm border border-dashed border-solar-blue/40 bg-solar-blue/5" />
+                <div className="inset-3 absolute rounded-sm border border-dashed border-[#5BA898] bg-[#5BA898]/15" />
 
-                {/* Measurement Overlay */}
                 {showMeasurements && (
                   <>
-                    <div className="absolute -top-6 left-0 right-0 flex items-center justify-between text-[10px] font-mono text-solar-blue">
+                    <div className="absolute -top-6 left-0 right-0 flex items-center justify-between font-mono text-[10px] text-[#32554F]">
                       <span>|◄</span>
-                      <span className="rounded bg-[#0D1422] px-1.5 py-0.5 border border-solar-blue/30">
+                      <span className="rounded border border-[#5BA898]/40 bg-[#FEFEFE] px-1.5 py-0.5 font-semibold">
                         {building.roof.dimensions.widthM} m
                       </span>
                       <span>►|</span>
                     </div>
-                    <div className="absolute -right-14 top-0 bottom-0 flex flex-col items-center justify-between text-[10px] font-mono text-solar-blue">
+                    <div className="absolute -right-14 top-0 bottom-0 flex flex-col items-center justify-between font-mono text-[10px] text-[#32554F]">
                       <span>▲</span>
-                      <span className="rounded bg-[#0D1422] px-1.5 py-0.5 border border-solar-blue/30">
+                      <span className="rounded border border-[#5BA898]/40 bg-[#FEFEFE] px-1.5 py-0.5 font-semibold">
                         {building.roof.dimensions.depthM} m
                       </span>
                       <span>▼</span>
@@ -189,7 +194,6 @@ export function SatelliteMap({
                   </>
                 )}
 
-                {/* Obstacles */}
                 {showObstacles &&
                   building.roof.obstacles.map((obs) => {
                     const leftPct = 50 + (obs.xM / building.roof.dimensions.widthM) * 85;
@@ -198,7 +202,7 @@ export function SatelliteMap({
                       <div
                         key={obs.id}
                         title={`${obs.label} (${obs.type})`}
-                        className="group absolute -translate-x-1/2 -translate-y-1/2 rounded border border-solar-danger/70 bg-solar-danger/25 px-1.5 py-0.5 text-[9px] font-mono text-red-200"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 rounded border border-[#B34518] bg-[#B34518]/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#B34518]"
                         style={{ left: `${leftPct}%`, top: `${topPct}%` }}
                       >
                         {obs.type}
@@ -207,10 +211,10 @@ export function SatelliteMap({
                   })}
 
                 <div className="pointer-events-none text-center">
-                  <p className="font-mono text-xs font-semibold text-solar-amber">
+                  <p className="font-mono text-xs font-semibold text-[#080809]">
                     {formatNumber(building.roof.usableAreaSqm)} m² usable
                   </p>
-                  <p className="text-[10px] text-solar-muted">
+                  <p className="text-[10px] font-medium text-[#32554F]">
                     {building.roof.orientation}
                   </p>
                 </div>
@@ -229,8 +233,8 @@ export function SatelliteMap({
           <MapController center={center} zoom={18} mapRef={mapRef} />
           <TileLayer
             url={tileUrl}
-            attribution="&copy; OpenStreetMap contributors &copy; CARTO"
-            maxZoom={20}
+            attribution={tileAttribution}
+            maxZoom={19}
             eventHandlers={{
               tileerror: () => {
                 setTileOfflineFallback(true);
@@ -242,16 +246,16 @@ export function SatelliteMap({
             <Polygon
               positions={building.roof.polygon}
               pathOptions={{
-                color: '#F5B942',
+                color: '#BC9C54',
                 weight: 2.5,
-                fillColor: '#38BDF8',
-                fillOpacity: 0.16,
+                fillColor: '#5BA898',
+                fillOpacity: 0.25,
               }}
             >
               <LeafletTooltip sticky>
                 <div className="text-xs">
-                  <p className="font-semibold text-solar-text">{building.name}</p>
-                  <p className="text-solar-amber">
+                  <p className="font-semibold text-[#FEFEFE]">{building.name}</p>
+                  <p className="text-[#BC9C54]">
                     Total: {formatNumber(building.roof.totalAreaSqm)} m² • Usable:{' '}
                     {formatNumber(building.roof.usableAreaSqm)} m²
                   </p>
@@ -263,7 +267,7 @@ export function SatelliteMap({
           {showMeasurements && measurementLine.length === 2 && (
             <Polyline
               positions={measurementLine}
-              pathOptions={{ color: '#38BDF8', weight: 2, dashArray: '5, 5' }}
+              pathOptions={{ color: '#32554F', weight: 2, dashArray: '5, 5' }}
             >
               <LeafletTooltip permanent direction="top">
                 <span className="font-mono text-[10px]">
@@ -280,9 +284,9 @@ export function SatelliteMap({
                 center={[obs.lat, obs.lng]}
                 radius={6}
                 pathOptions={{
-                  color: '#EF4444',
-                  fillColor: '#EF4444',
-                  fillOpacity: 0.55,
+                  color: '#B34518',
+                  fillColor: '#B34518',
+                  fillOpacity: 0.65,
                   weight: 1.5,
                 }}
               >
@@ -296,34 +300,36 @@ export function SatelliteMap({
         </MapContainer>
       )}
 
-      {/* Top-Left Location & Data Source Pill */}
+      {/* Top-Left Location & Data Source Pill (High-contrast Obsidian HUD) */}
       <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap items-center gap-2">
-        <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-solar-border bg-[#0D1422]/90 px-3 py-1.5 backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-solar-amber" />
+        <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-[#B0C0B5]/35 bg-[#080809]/92 px-3 py-1.5 text-[#FEFEFE] backdrop-blur-md">
+          <span className="h-2 w-2 rounded-full bg-[#BC9C54]" />
           <div>
-            <p className="text-xs font-semibold text-solar-text">{building.name}</p>
-            <p className="font-mono text-[10px] text-solar-muted">
+            <p className="text-xs font-semibold text-[#FEFEFE]">{building.name}</p>
+            <p className="font-mono text-[10px] text-[#B0C0B5]">
               {formatCoords(building.coordinates.lat, building.coordinates.lng)}
             </p>
           </div>
         </div>
 
-        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-solar-blue/30 bg-[#0D1422]/90 px-2.5 py-1.5 text-[11px] text-solar-blue backdrop-blur-md">
-          <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-[#5BA898]/45 bg-[#FEFEFE]/95 px-2.5 py-1.5 text-[11px] font-medium text-[#32554F] shadow-sm backdrop-blur-md">
+          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#5BA898]" />
           <span>
             {hasRealSatelliteKey && activeLayer === 'satellite-api'
-              ? 'Satellite Imagery Connected'
+              ? 'Custom Satellite Imagery Connected'
               : showIllustrativeCanvas
-                ? 'Illustrative Aerial Preview (Demo Fallback)'
-                : 'OpenStreetMap Vector Layer (No Sat API Key)'}
+                ? 'Illustrative Aerial Preview (Offline Fallback)'
+                : activeLayer === 'esri-satellite'
+                  ? 'Esri World Imagery (Live Aerial Satellite)'
+                  : 'OpenStreetMap Vector Layer'}
           </span>
         </div>
       </div>
 
       {/* Top-Right Layer Selector & Controls */}
       <div className="absolute right-3 top-3 z-[400] flex flex-col items-end gap-2">
-        <div className="flex items-center gap-1 rounded-lg border border-solar-border bg-[#0D1422]/90 p-1 backdrop-blur-md">
-          <Layers className="ml-1.5 h-3.5 w-3.5 text-solar-muted" />
+        <div className="flex items-center gap-1 rounded-lg border border-solar-border bg-[#FEFEFE]/95 p-1 shadow-sm backdrop-blur-md">
+          <Layers className="ml-1.5 h-3.5 w-3.5 text-[#32554F]" />
           <select
             aria-label="Map layer selector"
             value={activeLayer}
@@ -331,21 +337,37 @@ export function SatelliteMap({
               setTileOfflineFallback(false);
               setLayer(e.target.value);
             }}
-            className="bg-transparent px-1.5 py-1 text-xs text-solar-text focus:outline-none"
+            className="bg-transparent px-1.5 py-1 text-xs font-medium text-[#080809] focus:outline-none"
           >
-            {hasRealSatelliteKey && <option value="satellite-api" className="bg-[#0D1422]">Satellite API</option>}
-            <option value="osm-dark" className="bg-[#0D1422]">Dark GIS Map (OSM/Carto)</option>
-            <option value="osm-standard" className="bg-[#0D1422]">OpenStreetMap Standard</option>
-            <option value="illustrative" className="bg-[#0D1422]">Illustrative Aerial Preview</option>
+            {hasRealSatelliteKey && (
+              <option value="satellite-api" className="bg-[#FEFEFE]">
+                Custom Satellite API
+              </option>
+            )}
+            <option value="esri-satellite" className="bg-[#FEFEFE]">
+              Aerial Satellite (Esri World Imagery)
+            </option>
+            <option value="osm-light" className="bg-[#FEFEFE]">
+              Alabaster GIS (OSM/Carto)
+            </option>
+            <option value="osm-standard" className="bg-[#FEFEFE]">
+              OpenStreetMap Standard
+            </option>
+            <option value="osm-dark" className="bg-[#FEFEFE]">
+              Obsidian Dark GIS
+            </option>
+            <option value="illustrative" className="bg-[#FEFEFE]">
+              Illustrative Aerial Preview
+            </option>
           </select>
         </div>
 
-        <div className="flex flex-col overflow-hidden rounded-lg border border-solar-border bg-[#0D1422]/90 backdrop-blur-md">
+        <div className="flex flex-col overflow-hidden rounded-lg border border-solar-border bg-[#FEFEFE]/95 shadow-sm backdrop-blur-md">
           <button
             type="button"
             onClick={handleZoomIn}
             title="Zoom in"
-            className="p-2 text-solar-muted transition hover:bg-solar-secondary hover:text-solar-text"
+            className="p-2 text-[#57635D] transition hover:bg-[#EDF1EE] hover:text-[#080809]"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -353,7 +375,7 @@ export function SatelliteMap({
             type="button"
             onClick={handleZoomOut}
             title="Zoom out"
-            className="border-t border-solar-border p-2 text-solar-muted transition hover:bg-solar-secondary hover:text-solar-text"
+            className="border-t border-solar-border p-2 text-[#57635D] transition hover:bg-[#EDF1EE] hover:text-[#080809]"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
@@ -361,7 +383,7 @@ export function SatelliteMap({
             type="button"
             onClick={handleRecenter}
             title="Recenter on rooftop"
-            className="border-t border-solar-border p-2 text-solar-muted transition hover:bg-solar-secondary hover:text-solar-amber"
+            className="border-t border-solar-border p-2 text-[#57635D] transition hover:bg-[#EDF1EE] hover:text-[#32554F]"
           >
             <Crosshair className="h-3.5 w-3.5" />
           </button>
@@ -370,17 +392,17 @@ export function SatelliteMap({
 
       {/* Bottom Legend & Analyze Action */}
       <div className="absolute bottom-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-solar-border bg-[#0D1422]/90 px-3 py-1.5 text-[11px] text-solar-muted backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-solar-border bg-[#FEFEFE]/95 px-3 py-1.5 text-[11px] font-medium text-[#57635D] shadow-sm backdrop-blur-md">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm border border-solar-amber bg-solar-amber/20" />
+            <span className="h-2.5 w-2.5 rounded-sm border border-[#BC9C54] bg-[#5BA898]/35" />
             Roof Boundary
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-solar-danger" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#B34518]" />
             Obstacles ({building.roof.obstacles.length})
           </span>
           {!compact && (
-            <span className="inline-flex items-center gap-1.5 text-solar-blue">
+            <span className="inline-flex items-center gap-1.5 text-[#32554F]">
               <Ruler className="h-3 w-3" />
               {building.roof.dimensions.widthM}m × {building.roof.dimensions.depthM}m
             </span>
@@ -392,16 +414,16 @@ export function SatelliteMap({
             type="button"
             onClick={onAnalyze}
             disabled={isAnalyzing}
-            className="inline-flex items-center gap-2 rounded-lg bg-solar-amber px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-lg transition hover:bg-[#f7c65f] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#080809] px-3.5 py-2 text-xs font-semibold text-[#FEFEFE] shadow-lg transition hover:bg-[#32554F] disabled:opacity-60"
           >
             {isAnalyzing ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#BC9C54]" />
                 Analyzing Roof...
               </>
             ) : (
               <>
-                <Radar className="h-3.5 w-3.5" />
+                <Radar className="h-3.5 w-3.5 text-[#5BA898]" />
                 Analyze Rooftop
               </>
             )}
@@ -411,7 +433,7 @@ export function SatelliteMap({
 
       {compact && (
         <div className="pointer-events-none absolute right-3 bottom-14 z-[400] hidden sm:block">
-          <span className="inline-flex items-center gap-1 rounded bg-[#0D1422]/85 px-2 py-0.5 text-[10px] text-solar-muted border border-solar-border">
+          <span className="inline-flex items-center gap-1 rounded border border-solar-border bg-[#FEFEFE]/90 px-2 py-0.5 text-[10px] font-medium text-[#57635D]">
             <Maximize2 className="h-2.5 w-2.5" />
             Interactive GIS Viewport
           </span>

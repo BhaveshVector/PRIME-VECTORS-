@@ -49,39 +49,39 @@ export function PanelLayout() {
     <div className="space-y-6">
       {/* Top KPI Summary Strip */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-6">
-        <div className="rounded-xl border border-solar-border bg-solar-card p-4">
+        <div className="rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
           <p className="text-[11px] uppercase tracking-wider text-solar-muted">Available Area</p>
           <p className="mt-1 font-mono text-lg font-semibold text-solar-text">
             {formatNumber(activeBuilding.roof.usableAreaSqm)} m²
           </p>
         </div>
-        <div className="rounded-xl border border-solar-border bg-solar-card p-4">
+        <div className="rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
           <p className="text-[11px] uppercase tracking-wider text-solar-muted">Panel Count</p>
-          <p className="mt-1 font-mono text-lg font-semibold text-solar-amber">
+          <p className="mt-1 font-mono text-lg font-semibold text-[#8C6D2E]">
             {formatNumber(panelLayout.panelCount)}
           </p>
         </div>
-        <div className="rounded-xl border border-solar-border bg-solar-card p-4">
+        <div className="rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
           <p className="text-[11px] uppercase tracking-wider text-solar-muted">Panel Wattage</p>
           <p className="mt-1 font-mono text-lg font-semibold text-solar-text">
             {panelConfig.panelWattageW} W
           </p>
         </div>
-        <div className="rounded-xl border border-solar-border bg-solar-card p-4">
+        <div className="rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
           <p className="text-[11px] uppercase tracking-wider text-solar-muted">Installed Capacity</p>
-          <p className="mt-1 font-mono text-lg font-semibold text-solar-blue">
+          <p className="mt-1 font-mono text-lg font-semibold text-[#5BA898]">
             {panelLayout.installedCapacityKw} kW
           </p>
         </div>
-        <div className="rounded-xl border border-solar-border bg-solar-card p-4">
+        <div className="rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
           <p className="text-[11px] uppercase tracking-wider text-solar-muted">Panel Efficiency</p>
           <p className="mt-1 font-mono text-lg font-semibold text-solar-text">
             {formatPercent(panelLayout.panelEfficiencyPct)}
           </p>
         </div>
-        <div className="rounded-xl border border-solar-border bg-solar-card p-4">
+        <div className="rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
           <p className="text-[11px] uppercase tracking-wider text-solar-muted">Est. Generation</p>
-          <p className="mt-1 font-mono text-lg font-semibold text-solar-success">
+          <p className="mt-1 font-mono text-lg font-semibold text-[#32554F]">
             {formatEnergy(panelLayout.estimatedAnnualKwh)}
           </p>
         </div>
@@ -89,31 +89,30 @@ export function PanelLayout() {
 
       {/* Main Blueprint Canvas + Configuration Sidebar */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Blueprint Rooftop Panel Visualizer */}
         <div className="rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel xl:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-2 text-sm font-semibold text-solar-text">
-                <Grid className="h-4 w-4 text-solar-amber" />
+                <Grid className="h-4 w-4 text-[#32554F]" />
                 Proposed Rooftop Solar Array CAD Layout
               </h3>
               <p className="text-xs text-solar-muted">
                 {activeBuilding.name} • {widthM}m × {depthM}m ({formatNumber(panelLayout.activePanelAreaSqm)} m² active PV surface)
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-solar-muted">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-solar-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-solar-blue bg-[#133155]" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#5BA898] bg-[#32554F]" />
                 Placed Panel
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-solar-danger bg-solar-danger/20" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-[#B34518] bg-[#B34518]/15" />
                 Obstacle + Clearance
               </span>
             </div>
           </div>
 
-          <div className="bg-tech-grid flex items-center justify-center overflow-hidden rounded-xl border border-solar-border bg-[#080F1D] p-4 sm:p-6">
+          <div className="bg-tech-grid flex items-center justify-center overflow-hidden rounded-xl border border-solar-border bg-[#EDF1EE] p-4 sm:p-6">
             <svg
               viewBox={`0 0 ${viewBoxW} ${viewBoxH}`}
               className="max-h-[480px] w-full"
@@ -127,8 +126,8 @@ export function PanelLayout() {
                 width={viewBoxW - 4}
                 height={viewBoxH - 4}
                 rx={6}
-                fill="#0F192B"
-                stroke="#F5B942"
+                fill="#FEFEFE"
+                stroke="#080809"
                 strokeWidth={2}
               />
 
@@ -139,12 +138,12 @@ export function PanelLayout() {
                 width={viewBoxW - 2.4 * scaleX}
                 height={viewBoxH - 2.4 * scaleZ}
                 fill="none"
-                stroke="rgba(148, 163, 184, 0.35)"
+                stroke="#B0C0B5"
                 strokeDasharray="6 4"
                 strokeWidth={1.2}
               />
 
-              {/* Blocked Slots (for transparency of obstacle exclusion) */}
+              {/* Blocked Slots */}
               {panelLayout.blockedSlots.map((slot) => {
                 const w = slot.widthM * scaleX;
                 const h = slot.depthM * scaleZ;
@@ -158,8 +157,8 @@ export function PanelLayout() {
                     width={w}
                     height={h}
                     rx={1.5}
-                    fill="rgba(239, 68, 68, 0.06)"
-                    stroke="rgba(239, 68, 68, 0.18)"
+                    fill="rgba(179, 69, 24, 0.06)"
+                    stroke="rgba(179, 69, 24, 0.22)"
                     strokeDasharray="2 2"
                     strokeWidth={0.8}
                   />
@@ -180,8 +179,8 @@ export function PanelLayout() {
                       width={w}
                       height={h}
                       rx={1.5}
-                      fill="#122B4A"
-                      stroke="#38BDF8"
+                      fill="#32554F"
+                      stroke="#5BA898"
                       strokeWidth={0.9}
                     />
                     <line
@@ -189,7 +188,7 @@ export function PanelLayout() {
                       y1={y}
                       x2={x + w * 0.5}
                       y2={y + h}
-                      stroke="rgba(56, 189, 248, 0.25)"
+                      stroke="rgba(254, 254, 254, 0.22)"
                       strokeWidth={0.6}
                     />
                   </g>
@@ -214,8 +213,8 @@ export function PanelLayout() {
                       width={cW}
                       height={cH}
                       rx={4}
-                      fill="rgba(239, 68, 68, 0.10)"
-                      stroke="rgba(239, 68, 68, 0.55)"
+                      fill="rgba(179, 69, 24, 0.1)"
+                      stroke="rgba(179, 69, 24, 0.65)"
                       strokeDasharray="4 3"
                       strokeWidth={1.2}
                     />
@@ -225,15 +224,15 @@ export function PanelLayout() {
                       width={oW}
                       height={oH}
                       rx={3}
-                      fill="#331A24"
-                      stroke="#EF4444"
+                      fill="#080809"
+                      stroke="#B34518"
                       strokeWidth={1.5}
                     />
                     <text
                       x={cx}
                       y={cy + 3}
                       textAnchor="middle"
-                      fill="#FCA5A5"
+                      fill="#FEFEFE"
                       fontSize="10"
                       fontFamily="JetBrains Mono, monospace"
                     >
@@ -251,7 +250,7 @@ export function PanelLayout() {
           <div className="rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel">
             <div className="flex items-center justify-between border-b border-solar-border pb-3">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-solar-text">
-                <Sliders className="h-4 w-4 text-solar-amber" />
+                <Sliders className="h-4 w-4 text-[#BC9C54]" />
                 Array Configuration Controls
               </h3>
               <button
@@ -265,29 +264,29 @@ export function PanelLayout() {
             </div>
 
             <div className="mt-4 space-y-4 text-xs">
-              {/* Panel Wattage */}
               <div>
                 <div className="mb-1.5 flex justify-between">
                   <label htmlFor="wattage-select" className="font-medium text-solar-muted">
                     Module Wattage Rating
                   </label>
-                  <span className="font-mono text-solar-amber">{panelConfig.panelWattageW} W</span>
+                  <span className="font-mono font-semibold text-[#32554F]">
+                    {panelConfig.panelWattageW} W
+                  </span>
                 </div>
                 <select
                   id="wattage-select"
                   value={panelConfig.panelWattageW}
                   onChange={(e) => updatePanelConfig({ panelWattageW: Number(e.target.value) })}
-                  className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 text-xs text-solar-text focus:border-solar-amber/50 focus:outline-none"
+                  className="w-full rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 text-xs text-solar-text focus:border-[#32554F] focus:outline-none"
                 >
-                  <option value={380} className="bg-[#0D1422]">380 W — Standard Residential</option>
-                  <option value={420} className="bg-[#0D1422]">420 W — High-Density Mono</option>
-                  <option value={450} className="bg-[#0D1422]">450 W — Commercial Bifacial</option>
-                  <option value={500} className="bg-[#0D1422]">500 W — Industrial N-Type</option>
-                  <option value={550} className="bg-[#0D1422]">550 W — Utility Scale Module</option>
+                  <option value={380} className="bg-[#FEFEFE]">380 W — Standard Residential</option>
+                  <option value={420} className="bg-[#FEFEFE]">420 W — High-Density Mono</option>
+                  <option value={450} className="bg-[#FEFEFE]">450 W — Commercial Bifacial</option>
+                  <option value={500} className="bg-[#FEFEFE]">500 W — Industrial N-Type</option>
+                  <option value={550} className="bg-[#FEFEFE]">550 W — Utility Scale Module</option>
                 </select>
               </div>
 
-              {/* Panel Orientation & Module Layout */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="orient-select" className="mb-1.5 block font-medium text-solar-muted">
@@ -297,14 +296,14 @@ export function PanelLayout() {
                     id="orient-select"
                     value={panelConfig.orientation}
                     onChange={(e) => updatePanelConfig({ orientation: e.target.value })}
-                    className="w-full rounded-lg border border-solar-border bg-solar-secondary px-2.5 py-2 text-xs text-solar-text focus:border-solar-amber/50 focus:outline-none"
+                    className="w-full rounded-lg border border-solar-border bg-solar-secondary px-2.5 py-2 text-xs text-solar-text focus:border-[#32554F] focus:outline-none"
                   >
-                    <option value="South" className="bg-[#0D1422]">South (100%)</option>
-                    <option value="South-East" className="bg-[#0D1422]">South-East (96%)</option>
-                    <option value="South-West" className="bg-[#0D1422]">South-West (96%)</option>
-                    <option value="Flat" className="bg-[#0D1422]">Flat Ballasted (93%)</option>
-                    <option value="East" className="bg-[#0D1422]">East (87%)</option>
-                    <option value="West" className="bg-[#0D1422]">West (87%)</option>
+                    <option value="South" className="bg-[#FEFEFE]">South (100%)</option>
+                    <option value="South-East" className="bg-[#FEFEFE]">South-East (96%)</option>
+                    <option value="South-West" className="bg-[#FEFEFE]">South-West (96%)</option>
+                    <option value="Flat" className="bg-[#FEFEFE]">Flat Ballasted (93%)</option>
+                    <option value="East" className="bg-[#FEFEFE]">East (87%)</option>
+                    <option value="West" className="bg-[#FEFEFE]">West (87%)</option>
                   </select>
                 </div>
 
@@ -320,7 +319,7 @@ export function PanelLayout() {
                         onClick={() => updatePanelConfig({ layoutMode: mode })}
                         className={`rounded py-1 text-[11px] font-medium capitalize transition ${
                           panelConfig.layoutMode === mode
-                            ? 'bg-solar-amber text-slate-950'
+                            ? 'bg-[#080809] text-[#FEFEFE]'
                             : 'text-solar-muted hover:text-solar-text'
                         }`}
                       >
@@ -331,13 +330,14 @@ export function PanelLayout() {
                 </div>
               </div>
 
-              {/* Panel Spacing */}
               <div>
                 <div className="mb-1 flex justify-between">
                   <label htmlFor="spacing-range" className="font-medium text-solar-muted">
                     Inter-Panel Spacing
                   </label>
-                  <span className="font-mono text-solar-blue">{panelConfig.panelSpacingM} m</span>
+                  <span className="font-mono font-semibold text-[#5BA898]">
+                    {panelConfig.panelSpacingM} m
+                  </span>
                 </div>
                 <input
                   id="spacing-range"
@@ -347,17 +347,16 @@ export function PanelLayout() {
                   step={0.05}
                   value={panelConfig.panelSpacingM}
                   onChange={(e) => updatePanelConfig({ panelSpacingM: Number(e.target.value) })}
-                  className="h-1.5 w-full cursor-pointer accent-[#38BDF8]"
+                  className="h-1.5 w-full cursor-pointer accent-[#5BA898]"
                 />
               </div>
 
-              {/* Minimum Obstacle Clearance */}
               <div>
                 <div className="mb-1 flex justify-between">
                   <label htmlFor="clearance-range" className="font-medium text-solar-muted">
                     Minimum Obstacle Clearance
                   </label>
-                  <span className="font-mono text-solar-danger">
+                  <span className="font-mono font-semibold text-[#B34518]">
                     {panelConfig.minObstacleClearanceM} m
                   </span>
                 </div>
@@ -371,52 +370,52 @@ export function PanelLayout() {
                   onChange={(e) =>
                     updatePanelConfig({ minObstacleClearanceM: Number(e.target.value) })
                   }
-                  className="h-1.5 w-full cursor-pointer accent-[#EF4444]"
+                  className="h-1.5 w-full cursor-pointer accent-[#B34518]"
                 />
               </div>
             </div>
           </div>
 
           {/* Optimization Summary Card */}
-          <div className="rounded-xl border border-solar-amber/25 bg-gradient-to-b from-solar-card to-solar-secondary/70 p-5 shadow-panel">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-solar-text">
-              <CheckCircle2 className="h-4 w-4 text-solar-success" />
+          <div className="rounded-xl border border-[#080809] bg-[#080809] p-5 text-[#FEFEFE] shadow-panel">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#FEFEFE]">
+              <CheckCircle2 className="h-4 w-4 text-[#5BA898]" />
               Optimization Summary
             </h3>
             <div className="mt-3 space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-solar-muted">
-                  <Maximize2 className="h-3.5 w-3.5 text-solar-blue" />
+                <span className="flex items-center gap-1.5 text-[#B0C0B5]">
+                  <Maximize2 className="h-3.5 w-3.5 text-[#5BA898]" />
                   Roof Coverage Ratio
                 </span>
-                <span className="font-mono font-semibold text-solar-text">
+                <span className="font-mono font-semibold text-[#FEFEFE]">
                   {formatPercent(panelLayout.coverageRatioPct)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-solar-muted">
-                  <Layers className="h-3.5 w-3.5 text-solar-danger" />
+                <span className="flex items-center gap-1.5 text-[#B0C0B5]">
+                  <Layers className="h-3.5 w-3.5 text-[#B34518]" />
                   Excluded Obstacle Slots
                 </span>
-                <span className="font-mono text-solar-muted">
+                <span className="font-mono text-[#B0C0B5]">
                   {panelLayout.blockedSlots.length} positions
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-solar-muted">
-                  <Compass className="h-3.5 w-3.5 text-solar-amber" />
+                <span className="flex items-center gap-1.5 text-[#B0C0B5]">
+                  <Compass className="h-3.5 w-3.5 text-[#BC9C54]" />
                   Orientation Factor
                 </span>
-                <span className="font-mono text-solar-text">
+                <span className="font-mono text-[#FEFEFE]">
                   {Math.round(panelLayout.orientationMultiplier * 100)}%
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-solar-muted">
-                  <Zap className="h-3.5 w-3.5 text-solar-success" />
+                <span className="flex items-center gap-1.5 text-[#B0C0B5]">
+                  <Zap className="h-3.5 w-3.5 text-[#5BA898]" />
                   Est. CO₂ Offset
                 </span>
-                <span className="font-mono text-solar-success">
+                <span className="font-mono font-semibold text-[#5BA898]">
                   {panelLayout.co2OffsetTonsYr} t/yr
                 </span>
               </div>
@@ -426,14 +425,14 @@ export function PanelLayout() {
               <button
                 type="button"
                 onClick={syncLayoutToRoi}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-solar-amber px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-[#f7c65f]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5BA898] px-4 py-2.5 text-xs font-semibold text-[#080809] transition hover:bg-[#6fb8a9]"
               >
                 Apply {panelLayout.installedCapacityKw} kW to ROI Model
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/financial-roi')}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-4 py-2 text-xs font-medium text-solar-text transition hover:border-solar-blue/40"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#B0C0B5]/30 bg-white/5 px-4 py-2 text-xs font-medium text-[#FEFEFE] transition hover:bg-white/10"
               >
                 Proceed to Financial ROI
                 <ArrowRight className="h-3.5 w-3.5" />

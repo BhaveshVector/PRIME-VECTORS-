@@ -26,14 +26,14 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-solar-border bg-[#080D18]/90 px-4 backdrop-blur-md lg:px-6">
+    <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-solar-border bg-[#FEFEFE]/90 px-4 backdrop-blur-md lg:px-6">
       {/* Left: Mobile toggle + Current Page Title */}
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
-          className="rounded-lg border border-solar-border bg-solar-card p-2 text-solar-muted transition hover:text-solar-text lg:hidden"
+          className="rounded-lg border border-solar-border bg-solar-secondary p-2 text-solar-muted transition hover:text-solar-text lg:hidden"
         >
           <Menu className="h-4 w-4" />
         </button>
@@ -42,7 +42,7 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
             {pageTitle}
           </h1>
           <p className="hidden text-[11px] text-solar-muted sm:block">
-            Active Site: <span className="text-solar-text">{activeBuilding.name}</span> •{' '}
+            Active Site: <span className="font-medium text-solar-text">{activeBuilding.name}</span> •{' '}
             {activeBuilding.city}
           </p>
         </div>
@@ -62,10 +62,10 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
         <div
           className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium sm:inline-flex ${
             analysisStatus === 'analyzing'
-              ? 'border-solar-amber/40 bg-solar-amber/10 text-solar-amber'
+              ? 'border-[#BC9C54]/50 bg-[#BC9C54]/15 text-[#7A6128]'
               : analysisStatus === 'error'
-                ? 'border-solar-danger/40 bg-solar-danger/10 text-solar-danger'
-                : 'border-solar-success/30 bg-solar-success/10 text-solar-success'
+                ? 'border-[#B34518]/40 bg-[#B34518]/10 text-[#B34518]'
+                : 'border-[#5BA898]/45 bg-[#5BA898]/15 text-[#32554F]'
           }`}
         >
           {analysisStatus === 'analyzing' ? (
@@ -92,24 +92,24 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
               setShowHelp(false);
             }}
             aria-label="Notifications"
-            className="relative rounded-lg border border-solar-border bg-solar-card p-2 text-solar-muted transition hover:border-slate-400/30 hover:text-solar-text"
+            className="relative rounded-lg border border-solar-border bg-solar-card p-2 text-solar-muted transition hover:border-[#32554F]/40 hover:text-solar-text"
           >
             <Bell className="h-4 w-4" />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-solar-amber text-[10px] font-bold text-slate-950">
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#B34518] text-[10px] font-bold text-[#FEFEFE]">
                 {unreadCount}
               </span>
             )}
           </button>
 
           {showNotifs && (
-            <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-solar-border bg-solar-sidebar shadow-2xl">
+            <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-solar-border bg-solar-card shadow-xl">
               <div className="flex items-center justify-between border-b border-solar-border px-4 py-2.5">
                 <span className="text-xs font-semibold text-solar-text">System Alerts</span>
                 <button
                   type="button"
                   onClick={markAllNotificationsRead}
-                  className="text-[11px] text-solar-blue hover:underline"
+                  className="text-[11px] font-medium text-[#32554F] hover:underline"
                 >
                   Mark all read
                 </button>
@@ -118,7 +118,7 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
                 {notifications.map((n) => (
                   <div
                     key={n.id}
-                    className={`px-4 py-3 ${n.read ? 'opacity-65' : 'bg-solar-secondary/30'}`}
+                    className={`px-4 py-3 ${n.read ? 'opacity-60' : 'bg-[#EDF1EE]/70'}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-medium text-solar-text">{n.title}</p>
@@ -141,13 +141,13 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
               setShowNotifs(false);
             }}
             aria-label="Platform Help"
-            className="rounded-lg border border-solar-border bg-solar-card p-2 text-solar-muted transition hover:border-slate-400/30 hover:text-solar-text"
+            className="rounded-lg border border-solar-border bg-solar-card p-2 text-solar-muted transition hover:border-[#32554F]/40 hover:text-solar-text"
           >
             <HelpCircle className="h-4 w-4" />
           </button>
 
           {showHelp && (
-            <div className="absolute right-0 mt-2 w-80 rounded-xl border border-solar-border bg-solar-sidebar p-4 shadow-2xl">
+            <div className="absolute right-0 mt-2 w-80 rounded-xl border border-solar-border bg-solar-card p-4 shadow-xl">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold text-solar-text">
                   SOLARSCOPE Quick Guide
@@ -162,19 +162,19 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
               </div>
               <ul className="mt-2.5 space-y-2 text-[11px] text-solar-muted">
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-solar-amber" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#BC9C54]" />
                   <span>
                     Search any building name or city to dynamically recompute rooftop telemetry and ROI.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-solar-blue" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5BA898]" />
                   <span>
                     No satellite API key is active; map uses OpenStreetMap &amp; illustrative demo geometry.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-solar-success" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#32554F]" />
                   <span>
                     Export structured project financials on the Reports page via Download PDF or Print.
                   </span>
@@ -187,7 +187,7 @@ export function Navbar({ pageTitle, onOpenMobileMenu }) {
         {/* User Avatar */}
         <div
           title="Alex Mercer — Lead Solar Analyst"
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-solar-amber/30 bg-solar-secondary text-xs font-semibold text-solar-amber"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#B0C0B5] bg-[#080809] text-xs font-semibold text-[#FEFEFE]"
         >
           AM
         </div>

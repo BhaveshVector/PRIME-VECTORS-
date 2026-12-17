@@ -4,9 +4,9 @@ import { formatCoords, formatNumber } from '../utils/formatters';
 
 export function BuildingCard({ building, isActive, onSelect }) {
   const statusStyles = {
-    Verified: 'bg-solar-success/10 text-solar-success border-solar-success/25',
-    Completed: 'bg-solar-blue/10 text-solar-blue border-solar-blue/25',
-    Reviewing: 'bg-solar-warning/10 text-solar-warning border-solar-warning/25',
+    Verified: 'bg-[#5BA898]/15 text-[#32554F] border-[#5BA898]/40',
+    Completed: 'bg-[#32554F]/10 text-[#32554F] border-[#32554F]/30',
+    Reviewing: 'bg-[#BC9C54]/15 text-[#7A6128] border-[#BC9C54]/40',
   };
 
   return (
@@ -15,19 +15,19 @@ export function BuildingCard({ building, isActive, onSelect }) {
       onClick={() => onSelect && onSelect(building.id)}
       className={`w-full rounded-xl border p-4 text-left transition ${
         isActive
-          ? 'border-solar-amber/60 bg-solar-secondary shadow-glow'
-          : 'border-solar-border bg-solar-card hover:border-slate-400/30 hover:bg-solar-secondary/50'
+          ? 'border-[#32554F] bg-solar-card shadow-glow ring-1 ring-[#5BA898]/35'
+          : 'border-solar-border bg-solar-card hover:border-[#5BA898]/60 hover:bg-[#EDF1EE]/40'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-solar-border bg-solar-sidebar">
-            <Building2 className="h-4 w-4 text-solar-amber" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-solar-border bg-[#080809] text-[#FEFEFE]">
+            <Building2 className="h-4 w-4 text-[#BC9C54]" />
           </div>
           <div>
             <h4 className="text-sm font-semibold text-solar-text">{building.name}</h4>
             <p className="flex items-center gap-1 text-xs text-solar-muted">
-              <MapPin className="h-3 w-3 text-solar-blue" />
+              <MapPin className="h-3 w-3 text-[#5BA898]" />
               {building.city}
             </p>
           </div>
@@ -55,7 +55,7 @@ export function BuildingCard({ building, isActive, onSelect }) {
         </div>
         <div>
           <p className="text-[10px] uppercase tracking-wider text-solar-muted">Capacity</p>
-          <p className="font-mono text-xs font-semibold text-solar-amber">
+          <p className="font-mono text-xs font-semibold text-[#32554F]">
             {building.solar.recommendedCapacityKw} kW
           </p>
         </div>

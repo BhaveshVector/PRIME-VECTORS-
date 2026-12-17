@@ -10,10 +10,10 @@ export function DashboardLayout({ pageTitle, children }) {
   const { toasts, dismissToast } = useSolar();
 
   const toastIcon = (type) => {
-    if (type === 'success') return <CheckCircle2 className="h-4 w-4 text-solar-success" />;
-    if (type === 'warning') return <AlertTriangle className="h-4 w-4 text-solar-warning" />;
-    if (type === 'error') return <XCircle className="h-4 w-4 text-solar-danger" />;
-    return <Info className="h-4 w-4 text-solar-blue" />;
+    if (type === 'success') return <CheckCircle2 className="h-4 w-4 text-[#5BA898]" />;
+    if (type === 'warning') return <AlertTriangle className="h-4 w-4 text-[#BC9C54]" />;
+    if (type === 'error') return <XCircle className="h-4 w-4 text-[#B34518]" />;
+    return <Info className="h-4 w-4 text-[#5BA898]" />;
   };
 
   return (
@@ -42,17 +42,17 @@ export function DashboardLayout({ pageTitle, children }) {
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className="flex items-start gap-2.5 rounded-xl border border-solar-border bg-solar-sidebar/95 p-3.5 shadow-2xl backdrop-blur-md"
+              className="flex items-start gap-2.5 rounded-xl border border-[#B0C0B5]/35 bg-[#080809]/95 p-3.5 text-[#FEFEFE] shadow-2xl backdrop-blur-md"
             >
               <div className="mt-0.5 shrink-0">{toastIcon(toast.type)}</div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-solar-text">{toast.title}</p>
-                <p className="mt-0.5 text-[11px] text-solar-muted">{toast.message}</p>
+                <p className="text-xs font-semibold text-[#FEFEFE]">{toast.title}</p>
+                <p className="mt-0.5 text-[11px] text-[#B0C0B5]">{toast.message}</p>
               </div>
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}
-                className="text-solar-muted hover:text-solar-text"
+                className="text-[#B0C0B5] hover:text-[#FEFEFE]"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />

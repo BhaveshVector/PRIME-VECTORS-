@@ -12,14 +12,14 @@ export function StatCard({
   accent = 'amber',
 }) {
   const accentStyles = {
-    amber: 'text-solar-amber bg-solar-amber/10 border-solar-amber/20',
-    blue: 'text-solar-blue bg-solar-blue/10 border-solar-blue/20',
-    success: 'text-solar-success bg-solar-success/10 border-solar-success/20',
-    warning: 'text-solar-warning bg-solar-warning/10 border-solar-warning/20',
+    amber: 'text-[#8C6D2E] bg-[#BC9C54]/15 border-[#BC9C54]/35',
+    blue: 'text-[#32554F] bg-[#5BA898]/15 border-[#5BA898]/35',
+    success: 'text-[#32554F] bg-[#32554F]/10 border-[#32554F]/25',
+    warning: 'text-[#B34518] bg-[#B34518]/10 border-[#B34518]/25',
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel transition duration-200 hover:border-slate-400/30">
+    <div className="group relative overflow-hidden rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel transition duration-200 hover:border-[#5BA898]/60">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-solar-muted">
@@ -51,8 +51,8 @@ export function StatCard({
           <span
             className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium ${
               trendPositive
-                ? 'bg-solar-success/10 text-solar-success'
-                : 'bg-solar-warning/10 text-solar-warning'
+                ? 'bg-[#5BA898]/15 text-[#32554F]'
+                : 'bg-[#B34518]/10 text-[#B34518]'
             }`}
           >
             {trendPositive ? (

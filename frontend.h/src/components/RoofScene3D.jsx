@@ -3,9 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 /**
- * Interactive Three.js 3D Building & Rooftop Solar Visualization.
- * Renders parametric building geometry, parapet walls, rooftop obstacles,
- * solar panels with tilt/framing, edge dimensions, and dynamic directional sun shadows.
+ * Interactive Three.js 3D Building & Rooftop Solar Visualization
+ * styled in the Obsidian, Alabaster, Mineral Teal, Ochre, and Terracotta palette.
  */
 export function RoofScene3D({
   building,
@@ -28,14 +27,17 @@ export function RoofScene3D({
   const heightM = building.roof.dimensions.heightM;
   const parapetM = building.roof.dimensions.parapetM;
 
-  // Initialize Three.js scene whenever geometry/visibility/mode changes
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
 
+    const isBlueprint = viewMode === 'blueprint';
+    const isIrradiance = viewMode === 'irradiance';
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(viewMode === 'blueprint' ? '#07101F' : '#080D18');
-    scene.fog = new THREE.Fog('#080D18', 110, 260);
+    const bgHex = isBlueprint ? '#080809' : '#EDF1EE';
+    scene.background = new THREE.Color(bgHex);
+    scene.fog = new THREE.Fog(bgHex, 120, 270);
 
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 520;
@@ -66,17 +68,22 @@ export function RoofScene3D({
     controlsRef.current = controls;
 
     // Ground Grid
-    const grid = new THREE.GridHelper(180, 45, 0x38bdf8, 0x1e293b);
-    grid.material.opacity = 0.35;
+    const grid = new THREE.GridHelper(
+      180,
+      45,
+      isBlueprint ? 0x5ba898 : 0x32554f,
+      isBlueprint ? 0x1e2825 : 0xb0c0b5
+    );
+    grid.material.opacity = isBlueprint ? 0.35 : 0.45;
     grid.material.transparent = true;
     scene.add(grid);
 
     const groundPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(240, 240),
       new THREE.MeshStandardMaterial({
-        color: 0x09101d,
+        color: isBlueprint ? 0x080809 : 0xe5ebe7,
         roughness: 0.95,
-        metalness: 0.05,
+        metalness: 0.02,
       })
     );
     groundPlane.rotation.x = -Math.PI / 2;
@@ -85,10 +92,14 @@ export function RoofScene3D({
     scene.add(groundPlane);
 
     // Ambient + Hemisphere + Sun Directional Light
-    const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.75);
+    const hemi = new THREE.HemisphereLight(
+      isBlueprint ? 0xb0c0b5 : 0xfefefe,
+      isBlueprint ? 0x080809 : 0xb0c0b5,
+      0.85
+    );
     scene.add(hemi);
 
-    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.9);
+    const sunLight = new THREE.DirectionalLight(0xfff8ea, 1.85);
     sunLight.castShadow = showShadows;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
@@ -103,8 +114,7 @@ export function RoofScene3D({
     scene.add(sunLight);
     sunLightRef.current = sunLight;
 
-    // Position sun initially based on sunHour
-    const normalizedHour = (sunHour - 6) / 12; // 0 to 1
+    const normalizedHour = (sunHour - 6) / 12;
     const sunAngle = normalizedHour * Math.PI;
     sunLight.position.set(
       Math.cos(sunAngle) * -65,
@@ -116,14 +126,11 @@ export function RoofScene3D({
     scene.add(buildingGroup);
 
     // Main Building Mass
-    const isBlueprint = viewMode === 'blueprint';
-    const isIrradiance = viewMode === 'irradiance';
-
     const bodyGeo = new THREE.BoxGeometry(widthM, heightM, depthM);
     const bodyMat = new THREE.MeshStandardMaterial({
-      color: isBlueprint ? 0x0f2744 : 0x172235,
-      roughness: 0.75,
-      metalness: 0.15,
+      color: isBlueprint ? 0x16221f : 0xfefefe,
+      roughness: 0.72,
+      metalness: 0.08,
       wireframe: isBlueprint,
       transparent: isBlueprint,
       opacity: isBlueprint ? 0.55 : 1,
@@ -139,7 +146,7 @@ export function RoofScene3D({
     const edgeLines = new THREE.LineSegments(
       edges,
       new THREE.LineBasicMaterial({
-        color: isBlueprint ? 0x38bdf8 : 0x64748b,
+        color: isBlueprint ? 0x5ba898 : 0x32554f,
         transparent: true,
         opacity: isBlueprint ? 0.9 : 0.45,
       })
@@ -150,11 +157,11 @@ export function RoofScene3D({
     // Roof Membrane Surface
     const roofSurfaceGeo = new THREE.PlaneGeometry(widthM - 0.6, depthM - 0.6);
     const roofSurfaceMat = new THREE.MeshStandardMaterial({
-      color: isIrradiance ? 0x7c2d12 : isBlueprint ? 0x0b1a30 : 0x1e293b,
-      emissive: isIrradiance ? 0x92400e : 0x000000,
-      emissiveIntensity: isIrradiance ? 0.35 : 0,
+      color: isIrradiance ? 0xbc9c54 : isBlueprint ? 0x0f1917 : 0xdbe3de,
+      emissive: isIrradiance ? 0xb34518 : 0x000000,
+      emissiveIntensity: isIrradiance ? 0.25 : 0,
       roughness: 0.85,
-      metalness: 0.1,
+      metalness: 0.05,
     });
     const roofSurface = new THREE.Mesh(roofSurfaceGeo, roofSurfaceMat);
     roofSurface.rotation.x = -Math.PI / 2;
@@ -165,7 +172,7 @@ export function RoofScene3D({
     // Parapet Walls
     const parapetThickness = 0.4;
     const parapetMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
+      color: isBlueprint ? 0x32554f : 0xb0c0b5,
       roughness: 0.6,
       wireframe: isBlueprint,
     });
@@ -198,18 +205,18 @@ export function RoofScene3D({
       building.roof.obstacles.forEach((obs) => {
         const obsColor =
           obs.type === 'Skylight'
-            ? 0x38bdf8
+            ? 0x5ba898
             : obs.type === 'HVAC'
-              ? 0x94a3b8
+              ? 0x080809
               : obs.type === 'Tank'
-                ? 0xf59e0b
-                : 0x64748b;
+                ? 0xbc9c54
+                : 0x32554f;
 
         const obsGeo = new THREE.BoxGeometry(obs.widthM, obs.heightM, obs.depthM);
         const obsMat = new THREE.MeshStandardMaterial({
           color: obsColor,
           roughness: obs.type === 'Skylight' ? 0.2 : 0.65,
-          metalness: obs.type === 'Skylight' ? 0.4 : 0.35,
+          metalness: obs.type === 'Skylight' ? 0.35 : 0.25,
           transparent: obs.type === 'Skylight',
           opacity: obs.type === 'Skylight' ? 0.72 : 1,
           wireframe: isBlueprint,
@@ -222,14 +229,14 @@ export function RoofScene3D({
 
         const obsEdges = new THREE.LineSegments(
           new THREE.EdgesGeometry(obsGeo),
-          new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.55 })
+          new THREE.LineBasicMaterial({ color: 0xb34518, transparent: true, opacity: 0.8 })
         );
         obsEdges.position.copy(obsMesh.position);
         buildingGroup.add(obsEdges);
       });
     }
 
-    // Solar Panels (using InstancedMesh for silky-smooth performance even with 1000+ panels!)
+    // Solar Panels
     if (showPanels && panelLayout?.placedPanels?.length > 0) {
       const panels = panelLayout.placedPanels;
       const sample = panels[0];
@@ -238,11 +245,11 @@ export function RoofScene3D({
 
       const panelGeo = new THREE.BoxGeometry(sample.widthM, panelThickness, sample.depthM);
       const panelMat = new THREE.MeshStandardMaterial({
-        color: isIrradiance ? 0xf5b942 : isBlueprint ? 0x38bdf8 : 0x0f294a,
-        emissive: isIrradiance ? 0xb45309 : 0x0c4a6e,
-        emissiveIntensity: isIrradiance ? 0.45 : 0.22,
-        roughness: 0.22,
-        metalness: 0.72,
+        color: isIrradiance ? 0xbc9c54 : isBlueprint ? 0x5ba898 : 0x32554f,
+        emissive: isIrradiance ? 0xb34518 : 0x080809,
+        emissiveIntensity: isIrradiance ? 0.32 : 0.14,
+        roughness: 0.24,
+        metalness: 0.6,
         wireframe: isBlueprint,
       });
 
@@ -260,11 +267,10 @@ export function RoofScene3D({
       instancedPanels.instanceMatrix.needsUpdate = true;
       buildingGroup.add(instancedPanels);
 
-      // Frame outline accent on panels (subtle aluminum edge)
       const frameMat = new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        roughness: 0.5,
-        metalness: 0.8,
+        color: 0xb0c0b5,
+        roughness: 0.45,
+        metalness: 0.7,
       });
       const frameGeo = new THREE.BoxGeometry(sample.widthM + 0.04, 0.03, sample.depthM + 0.04);
       const instancedFrames = new THREE.InstancedMesh(frameGeo, frameMat, panels.length);
@@ -278,7 +284,6 @@ export function RoofScene3D({
       buildingGroup.add(instancedFrames);
     }
 
-    // Resize Observer
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -319,7 +324,6 @@ export function RoofScene3D({
     parapetM,
   ]);
 
-  // Update sun position smoothly without recreating the whole scene
   useEffect(() => {
     if (!sunLightRef.current) return;
     const normalizedHour = (sunHour - 6) / 12;
@@ -331,7 +335,6 @@ export function RoofScene3D({
     );
   }, [sunHour]);
 
-  // Reset camera position when triggered
   useEffect(() => {
     if (resetSignal === 0 || !cameraRef.current || !controlsRef.current) return;
     const maxDim = Math.max(widthM, depthM);

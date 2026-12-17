@@ -62,9 +62,9 @@ export function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Page Header & Search */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-solar-border bg-gradient-to-r from-solar-card via-solar-card to-solar-secondary/70 p-5 sm:p-6 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-solar-border bg-gradient-to-r from-[#FEFEFE] via-[#FEFEFE] to-[#EDF1EE] p-5 shadow-panel sm:p-6 lg:flex-row lg:items-center">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-solar-amber/25 bg-solar-amber/10 px-2.5 py-0.5 text-[11px] font-medium text-solar-amber">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#5BA898]/40 bg-[#5BA898]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#32554F]">
             <span>{activeBuilding.category}</span>
             <span>•</span>
             <span>{activeBuilding.city}</span>
@@ -149,7 +149,7 @@ export function Dashboard() {
             <button
               type="button"
               onClick={() => navigate('/satellite')}
-              className="inline-flex items-center gap-1 rounded-lg border border-solar-border bg-solar-secondary px-2.5 py-1.5 text-xs font-medium text-solar-blue transition hover:border-solar-blue/40"
+              className="inline-flex items-center gap-1 rounded-lg border border-solar-border bg-solar-secondary px-2.5 py-1.5 text-xs font-medium text-[#32554F] transition hover:border-[#32554F]/50"
             >
               Full GIS Workspace
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -177,8 +177,8 @@ export function Dashboard() {
                   Irradiance &amp; array capacity breakdown (demo estimates)
                 </p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-solar-amber/25 bg-solar-amber/10">
-                <Sun className="h-4 w-4 text-solar-amber" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#BC9C54]/35 bg-[#BC9C54]/15">
+                <Sun className="h-4 w-4 text-[#8C6D2E]" />
               </div>
             </div>
 
@@ -187,13 +187,13 @@ export function Dashboard() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="text-solar-muted">Roof Utilization Percentage</span>
-                  <span className="font-mono font-semibold text-solar-amber">
+                  <span className="font-mono font-semibold text-[#32554F]">
                     {formatPercent(activeBuilding.roof.utilizationPct)}
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-solar-secondary">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-solar-amber transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-[#32554F] to-[#5BA898] transition-all duration-500"
                     style={{ width: `${activeBuilding.roof.utilizationPct}%` }}
                   />
                 </div>
@@ -202,13 +202,13 @@ export function Dashboard() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="text-solar-muted">Average Shadow Coverage</span>
-                  <span className="font-mono font-semibold text-solar-blue">
+                  <span className="font-mono font-semibold text-[#B34518]">
                     {formatPercent(activeBuilding.roof.shadowCoveragePct)}
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-solar-secondary">
                   <div
-                    className="h-full rounded-full bg-solar-blue transition-all duration-500"
+                    className="h-full rounded-full bg-[#BC9C54] transition-all duration-500"
                     style={{ width: `${Math.min(100, activeBuilding.roof.shadowCoveragePct * 3)}%` }}
                   />
                 </div>
@@ -217,7 +217,7 @@ export function Dashboard() {
 
             {/* Key Engineering Figures */}
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-solar-border bg-solar-secondary/60 p-3.5">
+              <div className="rounded-xl border border-solar-border bg-solar-secondary/70 p-3.5">
                 <p className="text-[11px] text-solar-muted">Estimated Panel Count</p>
                 <p className="mt-1 font-mono text-xl font-semibold text-solar-text">
                   {formatNumber(panelLayout.panelCount)}
@@ -226,9 +226,9 @@ export function Dashboard() {
                   {panelLayout.installedCapacityKw} kW optimized grid
                 </p>
               </div>
-              <div className="rounded-xl border border-solar-border bg-solar-secondary/60 p-3.5">
+              <div className="rounded-xl border border-solar-border bg-solar-secondary/70 p-3.5">
                 <p className="text-[11px] text-solar-muted">Est. Annual Generation</p>
-                <p className="mt-1 font-mono text-xl font-semibold text-solar-success">
+                <p className="mt-1 font-mono text-xl font-semibold text-[#32554F]">
                   {formatEnergy(activeBuilding.solar.estimatedAnnualKwh)}
                 </p>
                 <p className="mt-0.5 text-[10px] text-solar-muted">
@@ -237,12 +237,12 @@ export function Dashboard() {
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-solar-border/80 bg-solar-sidebar px-3.5 py-2.5 text-xs">
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-solar-border bg-solar-secondary/50 px-3.5 py-2.5 text-xs">
               <span className="inline-flex items-center gap-2 text-solar-muted">
-                <Compass className="h-3.5 w-3.5 text-solar-blue" />
+                <Compass className="h-3.5 w-3.5 text-[#5BA898]" />
                 Azimuth &amp; Tilt
               </span>
-              <span className="font-mono text-solar-text">
+              <span className="font-mono font-medium text-solar-text">
                 {activeBuilding.roof.orientation} • {activeBuilding.roof.tiltDeg}°
               </span>
             </div>
@@ -252,17 +252,17 @@ export function Dashboard() {
             <button
               type="button"
               onClick={() => navigate('/roof-3d')}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 text-xs font-medium text-solar-text transition hover:border-solar-amber/40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 text-xs font-medium text-solar-text transition hover:border-[#32554F]"
             >
-              <Box className="h-3.5 w-3.5 text-solar-amber" />
+              <Box className="h-3.5 w-3.5 text-[#BC9C54]" />
               Inspect 3D Model
             </button>
             <button
               type="button"
               onClick={() => navigate('/panel-layout')}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-3 py-2 text-xs font-medium text-solar-text transition hover:border-solar-blue/40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#080809] px-3 py-2 text-xs font-medium text-[#FEFEFE] transition hover:bg-[#32554F]"
             >
-              <Grid className="h-3.5 w-3.5 text-solar-blue" />
+              <Grid className="h-3.5 w-3.5 text-[#5BA898]" />
               Configure Array
             </button>
           </div>
@@ -284,7 +284,7 @@ export function Dashboard() {
             <button
               type="button"
               onClick={() => navigate('/energy-analytics')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-solar-blue hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#32554F] hover:text-[#B34518]"
             >
               Detailed Analytics
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -299,8 +299,8 @@ export function Dashboard() {
             showLegend
             yFormatter={(v) => `${formatNumber(Math.round(v / 1000))}k`}
             series={[
-              { key: 'kwh', label: 'Solar Generation (kWh)', color: '#F5B942' },
-              { key: 'consumptionKwh', label: 'Building Load (kWh)', color: '#38BDF8' },
+              { key: 'kwh', label: 'Solar Generation (kWh)', color: '#5BA898' },
+              { key: 'consumptionKwh', label: 'Building Load (kWh)', color: '#32554F' },
             ]}
           />
         </div>
@@ -337,7 +337,7 @@ export function Dashboard() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-solar-border bg-solar-secondary/40 text-[11px] uppercase tracking-wider text-solar-muted">
+              <tr className="border-b border-solar-border bg-solar-secondary/70 text-[11px] uppercase tracking-wider text-solar-muted">
                 <th className="px-5 py-3 font-medium">Building Name</th>
                 <th className="px-5 py-3 font-medium">Location</th>
                 <th className="px-5 py-3 font-medium">Rooftop Area</th>
@@ -354,14 +354,14 @@ export function Dashboard() {
                     key={b.id}
                     onClick={() => selectBuilding(b.id)}
                     className={`cursor-pointer transition ${
-                      isSelected ? 'bg-solar-amber/5' : 'hover:bg-solar-secondary/40'
+                      isSelected ? 'bg-[#5BA898]/10' : 'hover:bg-solar-secondary/50'
                     }`}
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2">
                         <span
                           className={`h-2 w-2 rounded-full ${
-                            isSelected ? 'bg-solar-amber' : 'bg-slate-600'
+                            isSelected ? 'bg-[#32554F]' : 'bg-[#B0C0B5]'
                           }`}
                         />
                         <div>
@@ -374,17 +374,17 @@ export function Dashboard() {
                     <td className="px-5 py-3.5 font-mono text-solar-text tabular-nums">
                       {formatNumber(b.roof.totalAreaSqm)} m²
                     </td>
-                    <td className="px-5 py-3.5 font-mono font-medium text-solar-amber tabular-nums">
+                    <td className="px-5 py-3.5 font-mono font-semibold text-[#32554F] tabular-nums">
                       {b.solar.recommendedCapacityKw} kW
                     </td>
                     <td className="px-5 py-3.5">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                           b.analysisStatus === 'Verified'
-                            ? 'bg-solar-success/10 text-solar-success'
+                            ? 'bg-[#5BA898]/15 text-[#32554F]'
                             : b.analysisStatus === 'Reviewing'
-                              ? 'bg-solar-warning/10 text-solar-warning'
-                              : 'bg-solar-blue/10 text-solar-blue'
+                              ? 'bg-[#BC9C54]/20 text-[#7A6128]'
+                              : 'bg-[#32554F]/10 text-[#32554F]'
                         }`}
                       >
                         {b.analysisStatus}
@@ -397,7 +397,7 @@ export function Dashboard() {
                           e.stopPropagation();
                           handleViewReport(b.id);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-2.5 py-1.5 text-xs font-medium text-solar-text transition hover:border-solar-amber/40 hover:text-solar-amber"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-2.5 py-1.5 text-xs font-medium text-solar-text transition hover:border-[#32554F] hover:bg-[#080809] hover:text-[#FEFEFE]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         View Report

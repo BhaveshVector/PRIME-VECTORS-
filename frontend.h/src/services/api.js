@@ -19,10 +19,39 @@ export const apiClient = axios.create({
 const simulateDelay = (ms = 420) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
+ * Geocodes a custom address/city using OpenStreetMap Nominatim so the satellite map
+ * centers on real coordinates when searching arbitrary locations.
+ */
+async function geocodeAddress(query) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
+      query
+    )}`;
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const hit = rows[0];
+    const lat = parseFloat(hit.lat);
+    const lng = parseFloat(hit.lon);
+    if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+    return {
+      lat,
+      lng,
+      displayName: hit.display_name,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Finds a matching sample building by ID or location query, or synthesizes
  * a realistic demo rooftop profile for any custom searched address.
  */
-function resolveMockBuilding(queryOrId) {
+function resolveMockBuilding(queryOrId, geoMatch = null) {
   if (!queryOrId) return SAMPLE_BUILDINGS[0];
   const normalized = String(queryOrId).toLowerCase().trim();
 
@@ -44,18 +73,32 @@ function resolveMockBuilding(queryOrId) {
   const recommendedCapacityKw = Number((template.solar.recommendedCapacityKw * scaleFactor).toFixed(1));
   const estimatedAnnualKwh = Math.round(recommendedCapacityKw * template.solar.specificYieldKwhPerKw);
 
+  const lat = geoMatch ? geoMatch.lat : template.coordinates.lat;
+  const lng = geoMatch ? geoMatch.lng : template.coordinates.lng;
+  const halfLat = 0.00024;
+  const halfLng = 0.00032;
+
   return {
     ...template,
     id: `bld-custom-${hash}`,
     name: queryOrId.trim().length > 3 ? `${queryOrId.trim()} Facility` : template.name,
-    address: queryOrId.trim(),
-    city: 'Custom Search (Demo Profile)',
+    address: geoMatch?.displayName?.split(',').slice(0, 2).join(', ') || queryOrId.trim(),
+    city: geoMatch
+      ? geoMatch.displayName.split(',').slice(-2).join(', ').trim()
+      : 'Custom Search (Demo Profile)',
+    coordinates: { lat, lng },
     analysisStatus: 'Verified',
-    analyzedAt: 'Just now (Demo Mode)',
+    analyzedAt: 'Just now (Live Geocode + Demo Telemetry)',
     roof: {
       ...template.roof,
       totalAreaSqm,
       usableAreaSqm,
+      polygon: [
+        [lat + halfLat, lng - halfLng],
+        [lat + halfLat, lng + halfLng],
+        [lat - halfLat, lng + halfLng],
+        [lat - halfLat, lng - halfLng],
+      ],
       dimensions: {
         ...template.roof.dimensions,
         widthM: Math.round(template.roof.dimensions.widthM * Math.sqrt(scaleFactor)),
@@ -90,11 +133,20 @@ export async function analyzeBuilding(payload) {
     const response = await apiClient.post('/api/v1/analyze-building', payload);
     return response.data;
   }
-  await simulateDelay(550);
+  await simulateDelay(350);
   const query = typeof payload === 'string' ? payload : payload?.query || payload?.buildingId;
-  const building = resolveMockBuilding(query);
+  const normalized = String(query || '').toLowerCase().trim();
+  const isPreset = SAMPLE_BUILDINGS.some(
+    (b) =>
+      b.id.toLowerCase() === normalized ||
+      b.name.toLowerCase().includes(normalized) ||
+      b.city.toLowerCase().includes(normalized) ||
+      b.address.toLowerCase().includes(normalized)
+  );
+  const geoMatch = !isPreset && normalized.length >= 2 ? await geocodeAddress(query) : null;
+  const building = resolveMockBuilding(query, geoMatch);
   return {
-    source: 'demo-mock',
+    source: geoMatch ? 'osm-geocode-demo' : 'demo-mock',
     building,
   };
 }

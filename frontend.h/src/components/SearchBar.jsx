@@ -43,7 +43,7 @@ export function SearchBar({
     <div className="relative w-full">
       <form
         onSubmit={handleSubmit}
-        className={`flex w-full items-center gap-2 rounded-xl border border-solar-border bg-solar-secondary/80 transition focus-within:border-solar-amber/50 ${
+        className={`flex w-full items-center gap-2 rounded-xl border border-solar-border bg-solar-secondary transition focus-within:border-[#32554F] focus-within:bg-solar-card ${
           compact ? 'px-2.5 py-1.5' : 'p-1.5 pl-3.5'
         }`}
       >
@@ -62,7 +62,7 @@ export function SearchBar({
           <button
             type="submit"
             disabled={isAnalyzing}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-solar-amber px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-[#f7c65f] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#080809] px-3.5 py-2 text-xs font-semibold text-[#FEFEFE] transition hover:bg-[#32554F] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isAnalyzing ? (
               <>
@@ -71,7 +71,7 @@ export function SearchBar({
               </>
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 text-[#BC9C54]" />
                 {buttonLabel}
               </>
             )}
@@ -80,8 +80,8 @@ export function SearchBar({
       </form>
 
       {showSuggestions && filteredPresets.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border border-solar-border bg-solar-sidebar shadow-2xl">
-          <div className="border-b border-solar-border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-solar-muted">
+        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border border-solar-border bg-solar-card shadow-xl">
+          <div className="border-b border-solar-border bg-solar-secondary/70 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-solar-muted">
             Verified Demo Sites &amp; Recent Scans
           </div>
           <div className="max-h-60 divide-y divide-solar-border/50 overflow-y-auto">
@@ -90,10 +90,10 @@ export function SearchBar({
                 key={b.id}
                 type="button"
                 onMouseDown={() => handlePickPreset(b)}
-                className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition hover:bg-solar-secondary/70"
+                className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition hover:bg-solar-secondary"
               >
                 <div className="flex items-center gap-2.5">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-solar-blue" />
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#5BA898]" />
                   <div>
                     <p className="text-xs font-medium text-solar-text">{b.name}</p>
                     <p className="text-[11px] text-solar-muted">
@@ -101,7 +101,7 @@ export function SearchBar({
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-[11px] text-solar-amber">
+                <span className="font-mono text-[11px] font-semibold text-[#32554F]">
                   {b.solar.recommendedCapacityKw} kW
                 </span>
               </button>

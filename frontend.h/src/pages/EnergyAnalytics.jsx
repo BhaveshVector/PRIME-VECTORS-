@@ -24,10 +24,9 @@ export function EnergyAnalytics() {
 
   return (
     <div className="space-y-6">
-      {/* Demo Telemetry Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-solar-border bg-solar-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-solar-blue/30 bg-solar-blue/10 px-2.5 py-0.5 text-[11px] font-medium text-solar-blue">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#5BA898]/40 bg-[#5BA898]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#32554F]">
             Demo Telemetry Profile • Realistic Sample Dataset
           </div>
           <h2 className="mt-2 text-lg font-semibold text-solar-text">
@@ -42,17 +41,16 @@ export function EnergyAnalytics() {
           aria-label="Select property for analytics"
           value={activeBuilding.id}
           onChange={(e) => selectBuilding(e.target.value)}
-          className="rounded-lg border border-solar-border bg-solar-secondary px-3.5 py-2 text-xs font-medium text-solar-text focus:border-solar-amber/50 focus:outline-none"
+          className="rounded-lg border border-solar-border bg-solar-secondary px-3.5 py-2 text-xs font-medium text-solar-text focus:border-[#32554F] focus:outline-none"
         >
           {buildings.map((b) => (
-            <option key={b.id} value={b.id} className="bg-[#0D1422]">
+            <option key={b.id} value={b.id} className="bg-[#FEFEFE]">
               {b.name} — {b.solar.recommendedCapacityKw} kW
             </option>
           ))}
         </select>
       </div>
 
-      {/* KPI Row */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
           title="Daily Production"
@@ -98,9 +96,7 @@ export function EnergyAnalytics() {
         />
       </section>
 
-      {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Monthly Generation Bar Chart */}
         <div className="rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel xl:col-span-6">
           <div className="mb-3 flex items-center justify-between">
             <div>
@@ -118,11 +114,10 @@ export function EnergyAnalytics() {
             xKey="month"
             height={280}
             yFormatter={(v) => `${formatNumber(Math.round(v / 1000))}k`}
-            series={[{ key: 'kwh', label: 'Generated (kWh)', color: '#F5B942' }]}
+            series={[{ key: 'kwh', label: 'Generated (kWh)', color: '#5BA898' }]}
           />
         </div>
 
-        {/* Daily Generation Line Chart */}
         <div className="rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel xl:col-span-6">
           <div className="mb-3 flex items-center justify-between">
             <div>
@@ -142,13 +137,12 @@ export function EnergyAnalytics() {
             showLegend
             yFormatter={(v) => `${v} kW`}
             series={[
-              { key: 'kwProduction', label: 'Solar Output (kW)', color: '#F5B942' },
-              { key: 'kwConsumption', label: 'Facility Load (kW)', color: '#38BDF8' },
+              { key: 'kwProduction', label: 'Solar Output (kW)', color: '#BC9C54' },
+              { key: 'kwConsumption', label: 'Facility Load (kW)', color: '#32554F' },
             ]}
           />
         </div>
 
-        {/* Energy Consumption vs Production Chart */}
         <div className="rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel xl:col-span-12">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -159,7 +153,7 @@ export function EnergyAnalytics() {
                 Monthly net-metering balance — Solar offsets {solarOffsetPct}% of facility load
               </p>
             </div>
-            <span className="rounded-lg border border-solar-success/30 bg-solar-success/10 px-3 py-1 font-mono text-xs text-solar-success">
+            <span className="rounded-lg border border-[#32554F]/30 bg-[#5BA898]/15 px-3 py-1 font-mono text-xs font-medium text-[#32554F]">
               {formatEnergy(solar.estimatedAnnualKwh)} Produced / {formatEnergy(totalAnnualConsumption)} Consumed
             </span>
           </div>
@@ -171,8 +165,8 @@ export function EnergyAnalytics() {
             showLegend
             yFormatter={(v) => `${formatNumber(Math.round(v / 1000))}k`}
             series={[
-              { key: 'consumptionKwh', label: 'Facility Consumption (kWh)', color: '#38BDF8' },
-              { key: 'kwh', label: 'Solar Production (kWh)', color: '#22C55E' },
+              { key: 'consumptionKwh', label: 'Facility Consumption (kWh)', color: '#B34518' },
+              { key: 'kwh', label: 'Solar Production (kWh)', color: '#5BA898' },
             ]}
           />
         </div>

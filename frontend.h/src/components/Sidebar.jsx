@@ -28,20 +28,20 @@ export const NAV_ITEMS = [
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-solar-sidebar border-r border-solar-border">
+    <div className="flex h-full flex-col justify-between border-r border-[#B0C0B5]/20 bg-[#080809] text-[#FEFEFE]">
       {/* Brand Header */}
       <div>
-        <div className="flex h-16 items-center justify-between border-b border-solar-border px-4">
+        <div className="flex h-16 items-center justify-between border-b border-[#B0C0B5]/15 px-4">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-solar-amber to-amber-600 text-slate-950 shadow-glow">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#5BA898] to-[#32554F] text-[#FEFEFE] shadow-glow">
               <Sun className="h-5 w-5 stroke-[2.25]" />
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold tracking-wider text-solar-text">
+                <p className="truncate text-sm font-bold tracking-wider text-[#FEFEFE]">
                   SOLARSCOPE
                 </p>
-                <p className="truncate text-[10px] font-medium text-solar-muted">
+                <p className="truncate text-[10px] font-medium text-[#B0C0B5]">
                   Solar Intelligence Platform
                 </p>
               </div>
@@ -52,7 +52,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             type="button"
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden rounded-md p-1.5 text-solar-muted transition hover:bg-solar-secondary hover:text-solar-text lg:inline-flex"
+            className="hidden rounded-md p-1.5 text-[#B0C0B5] transition hover:bg-[#32554F]/40 hover:text-[#FEFEFE] lg:inline-flex"
           >
             {collapsed ? (
               <ChevronRight className="h-4 w-4" />
@@ -65,7 +65,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="rounded-md p-1.5 text-solar-muted transition hover:bg-solar-secondary hover:text-solar-text lg:hidden"
+            className="rounded-md p-1.5 text-[#B0C0B5] transition hover:bg-[#32554F]/40 hover:text-[#FEFEFE] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -74,7 +74,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
         {/* Navigation Links */}
         <nav className="space-y-1 p-3" aria-label="Primary Navigation">
           {!collapsed && (
-            <p className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-widest text-solar-muted/70">
+            <p className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-widest text-[#B0C0B5]/65">
               Platform Modules
             </p>
           )}
@@ -90,13 +90,21 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                 className={({ isActive }) =>
                   `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
                     isActive
-                      ? 'border border-solar-amber/25 bg-solar-amber/10 text-solar-amber shadow-sm'
-                      : 'border border-transparent text-solar-muted hover:bg-solar-secondary/70 hover:text-solar-text'
+                      ? 'border border-[#5BA898]/45 bg-[#32554F]/45 text-[#FEFEFE] shadow-sm'
+                      : 'border border-transparent text-[#B0C0B5] hover:bg-white/5 hover:text-[#FEFEFE]'
                   } ${collapsed ? 'justify-center px-2' : ''}`
                 }
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive ? 'text-[#5BA898]' : 'text-[#B0C0B5] group-hover:text-[#FEFEFE]'
+                      }`}
+                    />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </>
+                )}
               </NavLink>
             );
           })}
@@ -104,19 +112,19 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       </div>
 
       {/* Bottom User Profile */}
-      <div className="border-t border-solar-border p-3">
+      <div className="border-t border-[#B0C0B5]/15 p-3">
         <div
-          className={`flex items-center gap-3 rounded-lg border border-solar-border bg-solar-secondary/50 p-2.5 ${
+          className={`flex items-center gap-3 rounded-lg border border-[#B0C0B5]/20 bg-[#121615] p-2.5 ${
             collapsed ? 'justify-center' : ''
           }`}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-solar-blue to-cyan-300 text-xs font-bold text-slate-950">
-            AK
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#BC9C54] to-[#5BA898] text-xs font-bold text-[#080809]">
+            AM
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-solar-text">Alex Mercer</p>
-              <p className="truncate text-[10px] text-solar-muted">
+              <p className="truncate text-xs font-semibold text-[#FEFEFE]">Alex Mercer</p>
+              <p className="truncate text-[10px] text-[#B0C0B5]">
                 Lead Solar Analyst • Pro
               </p>
             </div>
@@ -141,7 +149,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       {mobileOpen && (
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#080809]/65 backdrop-blur-sm"
             onClick={onCloseMobile}
           />
           <div className="relative z-10 h-full w-64">{sidebarContent}</div>

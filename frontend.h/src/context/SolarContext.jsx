@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { SAMPLE_BUILDINGS } from '../data/mockData';
 import { analyzeBuilding } from '../services/api';
+import { analyzeRooftopWithGemini, getConfiguredGeminiKey } from '../services/gemini';
 import { calculateFinancialROI, calculatePanelLayout } from '../utils/calculations';
 
 const SolarContext = createContext(null);
@@ -77,11 +78,14 @@ export function SolarProvider({ children }) {
   const [settings, setSettings] = useState({
     apiBaseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
     useMockData: import.meta.env.VITE_USE_MOCK_DATA !== 'false',
+    geminiApiKey: getConfiguredGeminiKey() || '',
     defaultPanelWattage: 450,
     currency: 'USD',
     highPrecisionTelemetry: true,
     autoSyncRoiCapacity: false,
   });
+  const [geminiLoading, setGeminiLoading] = useState(false);
+  const [geminiInsights, setGeminiInsights] = useState({});
 
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -199,6 +203,71 @@ export function SolarProvider({ children }) {
     );
   }, [panelLayout.installedCapacityKw, panelLayout.panelCount, updateRoiParams, notify]);
 
+  const runGeminiVisionAnalysis = useCallback(
+    async (imagePayload = null) => {
+      setGeminiLoading(true);
+      try {
+        const result = await analyzeRooftopWithGemini({
+          building: activeBuilding,
+          imageBase64: imagePayload?.base64 || null,
+          mimeType: imagePayload?.mimeType || null,
+          apiKeyOverride: settings.geminiApiKey,
+        });
+
+        setGeminiInsights((prev) => ({
+          ...prev,
+          [activeBuilding.id]: {
+            ...result,
+            analyzedAt: new Date().toLocaleTimeString(),
+          },
+        }));
+
+        // Update usable rooftop area & utilization on the active building
+        setBuildings((prev) =>
+          prev.map((b) => {
+            if (b.id !== activeBuilding.id) return b;
+            const usableAreaSqm = Math.round(
+              (b.roof.totalAreaSqm * result.usable_percent) / 100
+            );
+            return {
+              ...b,
+              analysisStatus: 'Verified',
+              roof: {
+                ...b.roof,
+                usableAreaSqm,
+                utilizationPct: result.usable_percent,
+                tiltDeg: result.recommended_tilt_deg,
+                shadowCoveragePct:
+                  result.shadow_risk === 'High'
+                    ? 16.5
+                    : result.shadow_risk === 'Medium'
+                      ? 9.2
+                      : 4.8,
+              },
+            };
+          })
+        );
+
+        notify(
+          'Gemini Rooftop Analysis Complete',
+          `${result.usable_percent}% usable roof • Shadow risk: ${result.shadow_risk} (${result.model})`,
+          'success'
+        );
+        return result;
+      } catch (err) {
+        notify(
+          'Gemini Analysis Unavailable',
+          err?.message || 'Falling back to baseline rooftop estimate.',
+          'warning'
+        );
+        return null;
+      } finally {
+        setGeminiLoading(false);
+      }
+    },
+    [activeBuilding, settings.geminiApiKey, notify]
+  );
+
   const value = {
     buildings,
     activeBuilding,
@@ -216,6 +285,9 @@ export function SolarProvider({ children }) {
     panelLayout,
     updatePanelConfig,
     syncLayoutToRoi,
+    geminiLoading,
+    activeGeminiInsight: geminiInsights[activeBuilding.id] || null,
+    runGeminiVisionAnalysis,
     settings,
     setSettings,
     toasts,

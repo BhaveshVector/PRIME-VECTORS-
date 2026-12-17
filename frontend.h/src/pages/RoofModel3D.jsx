@@ -30,16 +30,16 @@ export function RoofModel3D() {
   return (
     <div className="space-y-5">
       {/* Controls & Visualization Mode Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-solar-border bg-solar-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
         <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Select building 3D model"
             value={activeBuilding.id}
             onChange={(e) => selectBuilding(e.target.value)}
-            className="rounded-lg border border-solar-border bg-solar-secondary px-3 py-1.5 text-xs font-medium text-solar-text focus:border-solar-amber/50 focus:outline-none"
+            className="rounded-lg border border-solar-border bg-solar-secondary px-3 py-1.5 text-xs font-medium text-solar-text focus:border-[#32554F] focus:outline-none"
           >
             {buildings.map((b) => (
-              <option key={b.id} value={b.id} className="bg-[#0D1422]">
+              <option key={b.id} value={b.id} className="bg-[#FEFEFE]">
                 {b.name} ({b.city})
               </option>
             ))}
@@ -50,7 +50,7 @@ export function RoofModel3D() {
             onClick={() => setShowPanels((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               showPanels
-                ? 'border-solar-amber/40 bg-solar-amber/10 text-solar-amber'
+                ? 'border-[#5BA898] bg-[#5BA898]/15 text-[#32554F]'
                 : 'border-solar-border bg-solar-secondary text-solar-muted'
             }`}
           >
@@ -63,7 +63,7 @@ export function RoofModel3D() {
             onClick={() => setShowObstacles((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               showObstacles
-                ? 'border-solar-danger/40 bg-solar-danger/10 text-solar-danger'
+                ? 'border-[#B34518]/50 bg-[#B34518]/10 text-[#B34518]'
                 : 'border-solar-border bg-solar-secondary text-solar-muted'
             }`}
           >
@@ -76,7 +76,7 @@ export function RoofModel3D() {
             onClick={() => setShowShadows((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               showShadows
-                ? 'border-solar-blue/40 bg-solar-blue/10 text-solar-blue'
+                ? 'border-[#BC9C54] bg-[#BC9C54]/15 text-[#7A6128]'
                 : 'border-solar-border bg-solar-secondary text-solar-muted'
             }`}
           >
@@ -86,7 +86,6 @@ export function RoofModel3D() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Visualization Mode Switcher */}
           <div className="flex items-center rounded-lg border border-solar-border bg-solar-secondary p-0.5">
             {[
               { id: 'architectural', label: 'Architectural' },
@@ -99,7 +98,7 @@ export function RoofModel3D() {
                 onClick={() => setViewMode(mode.id)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                   viewMode === mode.id
-                    ? 'bg-solar-amber text-slate-950'
+                    ? 'bg-[#080809] text-[#FEFEFE]'
                     : 'text-solar-muted hover:text-solar-text'
                 }`}
               >
@@ -111,9 +110,9 @@ export function RoofModel3D() {
           <button
             type="button"
             onClick={() => setResetSignal((s) => s + 1)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-3 py-1.5 text-xs font-medium text-solar-text transition hover:border-solar-amber/40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-solar-border bg-solar-secondary px-3 py-1.5 text-xs font-medium text-solar-text transition hover:border-[#32554F]"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-solar-amber" />
+            <RotateCcw className="h-3.5 w-3.5 text-[#32554F]" />
             Reset Camera
           </button>
         </div>
@@ -121,7 +120,7 @@ export function RoofModel3D() {
 
       {/* 3D Viewport + Side Inspector */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div className="relative h-[560px] overflow-hidden rounded-xl border border-solar-border bg-[#080D18] shadow-panel xl:col-span-9">
+        <div className="relative h-[560px] overflow-hidden rounded-xl border border-solar-border bg-[#EDF1EE] shadow-panel xl:col-span-9">
           <RoofScene3D
             building={activeBuilding}
             panelLayout={panelLayout}
@@ -133,30 +132,27 @@ export function RoofModel3D() {
             resetSignal={resetSignal}
           />
 
-          {/* Top-Left Sample Model Label */}
           <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-solar-border bg-[#0D1422]/90 px-3 py-1.5 text-xs font-medium text-solar-text backdrop-blur-md">
-              <Box className="h-3.5 w-3.5 text-solar-amber" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#B0C0B5]/35 bg-[#080809]/92 px-3 py-1.5 text-xs font-medium text-[#FEFEFE] backdrop-blur-md">
+              <Box className="h-3.5 w-3.5 text-[#BC9C54]" />
               {activeBuilding.name}
             </span>
-            <span className="rounded-lg border border-solar-blue/30 bg-[#0D1422]/90 px-2.5 py-1.5 text-[11px] text-solar-blue backdrop-blur-md">
+            <span className="rounded-lg border border-[#5BA898]/45 bg-[#FEFEFE]/95 px-2.5 py-1.5 text-[11px] font-medium text-[#32554F] backdrop-blur-md">
               Parametric Sample Building Model (Demo Geometry)
             </span>
           </div>
 
-          {/* Bottom-Left Controls Hint */}
-          <div className="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-solar-border bg-[#0D1422]/85 px-3 py-1.5 text-[11px] text-solar-muted backdrop-blur-md">
+          <div className="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-solar-border bg-[#FEFEFE]/90 px-3 py-1.5 text-[11px] font-medium text-[#57635D] backdrop-blur-md">
             Left-drag: Rotate • Scroll: Zoom • Right-drag: Pan
           </div>
 
-          {/* Bottom-Right Sun Path Slider */}
-          <div className="absolute bottom-4 right-4 w-64 rounded-xl border border-solar-border bg-[#0D1422]/90 p-3 backdrop-blur-md">
+          <div className="absolute bottom-4 right-4 w-64 rounded-xl border border-[#B0C0B5]/35 bg-[#080809]/92 p-3 text-[#FEFEFE] backdrop-blur-md">
             <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-solar-text">
-                <SunMedium className="h-3.5 w-3.5 text-solar-amber" />
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#FEFEFE]">
+                <SunMedium className="h-3.5 w-3.5 text-[#BC9C54]" />
                 Sun Time Simulation
               </span>
-              <span className="font-mono text-solar-amber">{formattedHour}</span>
+              <span className="font-mono text-[#BC9C54]">{formattedHour}</span>
             </div>
             <input
               type="range"
@@ -166,7 +162,7 @@ export function RoofModel3D() {
               value={sunHour}
               onChange={(e) => setSunHour(Number(e.target.value))}
               aria-label="Sun time of day"
-              className="mt-2 h-1.5 w-full cursor-pointer accent-[#F5B942]"
+              className="mt-2 h-1.5 w-full cursor-pointer accent-[#5BA898]"
             />
           </div>
         </div>
@@ -175,7 +171,7 @@ export function RoofModel3D() {
         <aside className="space-y-4 xl:col-span-3">
           <div className="rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-solar-text">
-              <Eye className="h-4 w-4 text-solar-blue" />
+              <Eye className="h-4 w-4 text-[#5BA898]" />
               3D Envelope Dimensions
             </h3>
             <div className="mt-4 divide-y divide-solar-border/60 text-xs">
@@ -205,28 +201,28 @@ export function RoofModel3D() {
               </div>
               <div className="flex justify-between py-2.5">
                 <span className="text-solar-muted">Panel Tilt Angle</span>
-                <span className="font-mono text-solar-amber">
+                <span className="font-mono font-semibold text-[#32554F]">
                   {activeBuilding.roof.tiltDeg}°
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-solar-border bg-solar-card p-5 shadow-panel">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-solar-text">
-              <Compass className="h-4 w-4 text-solar-amber" />
+          <div className="rounded-xl border border-[#080809] bg-[#080809] p-5 text-[#FEFEFE] shadow-panel">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#FEFEFE]">
+              <Compass className="h-4 w-4 text-[#BC9C54]" />
               Active Array Summary
             </h3>
             <div className="mt-3 space-y-2.5 text-xs">
-              <div className="rounded-lg border border-solar-border bg-solar-secondary/60 p-3">
-                <p className="text-[11px] text-solar-muted">Rendered Modules</p>
-                <p className="mt-0.5 font-mono text-lg font-semibold text-solar-text">
+              <div className="rounded-lg border border-[#B0C0B5]/20 bg-white/5 p-3">
+                <p className="text-[11px] text-[#B0C0B5]">Rendered Modules</p>
+                <p className="mt-0.5 font-mono text-lg font-semibold text-[#FEFEFE]">
                   {formatNumber(panelLayout.panelCount)} panels
                 </p>
               </div>
-              <div className="rounded-lg border border-solar-border bg-solar-secondary/60 p-3">
-                <p className="text-[11px] text-solar-muted">Modeled DC Capacity</p>
-                <p className="mt-0.5 font-mono text-lg font-semibold text-solar-amber">
+              <div className="rounded-lg border border-[#B0C0B5]/20 bg-white/5 p-3">
+                <p className="text-[11px] text-[#B0C0B5]">Modeled DC Capacity</p>
+                <p className="mt-0.5 font-mono text-lg font-semibold text-[#5BA898]">
                   {panelLayout.installedCapacityKw} kW
                 </p>
               </div>
