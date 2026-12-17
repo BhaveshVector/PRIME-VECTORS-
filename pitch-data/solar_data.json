@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "project": "SolarScope 3D / SuryaMap",
+    "problem_code": "EN2-26",
+    "region": "Jaipur, Rajasthan (JVVNL DISCOM)",
+    "currency": "INR",
+    "last_updated": "2026-12-17",
+    "notes": "Real-world benchmarks for Bhavesh's FinTech & ROI Calculation Engine"
+  },
+  "subsidy_schemes": {
+    "residential_pm_surya_ghar": {
+      "scheme_name": "PM Surya Ghar: Muft Bijli Yojana",
+      "tiers": [
+        { "capacity_kw": 1, "subsidy_inr": 30000 },
+        { "capacity_kw": 2, "subsidy_inr": 60000 },
+        { "capacity_kw": 3, "subsidy_inr": 78000 }
+      ],
+      "max_subsidy_cap_inr": 78000,
+      "applies_above_3kw_cap": true,
+      "formula_note": "If capacity_kw <= 2: capacity_kw * 30000; if capacity_kw >= 3: fixed 78000 cap (interpolate between 2 and 3 kW: 60000 + (kw - 2) * 18000)."
+    },
+    "industrial_commercial": {
+      "subsidy_inr": 0,
+      "accelerated_depreciation_rate": 0.40,
+      "corporate_tax_rate_default": 0.2517,
+      "additional_depreciation_note": "No central subsidy, but eligible for 40% Accelerated Depreciation (AD) tax benefit under Section 32 of Income Tax Act.",
+      "pitch_highlight": "Commercial/Industrial systems get 0 subsidy, but 40% Accelerated Depreciation reduces net effective CapEx via Year-1/Year-2 tax shield."
+    },
+    "institutional": {
+      "subsidy_inr": 0,
+      "notes": "Colleges/hospitals without residential meter typically fall under institutional/commercial net-metering or RESCO/CAPEX tariffs; no PM Surya Ghar residential subsidy."
+    }
+  },
+  "electricity_tariffs_jaipur_jvvnl": {
+    "residential": {
+      "min_inr_per_kwh": 7.0,
+      "max_inr_per_kwh": 8.0,
+      "default_inr_per_kwh": 7.5,
+      "unit": "INR/kWh (unit)"
+    },
+    "industrial_commercial": {
+      "min_inr_per_kwh": 9.0,
+      "max_inr_per_kwh": 11.0,
+      "default_inr_per_kwh": 10.0,
+      "unit": "INR/kWh (unit)"
+    },
+    "institutional": {
+      "min_inr_per_kwh": 8.5,
+      "max_inr_per_kwh": 10.5,
+      "default_inr_per_kwh": 9.5,
+      "unit": "INR/kWh (unit)"
+    }
+  },
+  "solar_benchmarks_rajasthan": {
+    "panel_specs": {
+      "rated_power_watts": 550,
+      "rated_power_kw": 0.55,
+      "panel_area_sqm": 2.6,
+      "panels_per_kw": 1.818,
+      "raw_panel_area_per_kw_sqm": 4.73,
+      "effective_roof_area_per_kw_sqm": 8.0,
+      "area_note": "1 panel (550W) takes ~2.6 sq.m physical area; ~8.0 sq.m/kW recommended on flat RCC roofs after tilt-row spacing & obstacle setbacks."
+    },
+    "generation": {
+      "daily_kwh_per_kw_min": 4.5,
+      "daily_kwh_per_kw_max": 5.0,
+      "daily_kwh_per_kw_default": 4.6,
+      "annual_kwh_per_kw_min": 1500,
+      "annual_kwh_per_kw_max": 1650,
+      "annual_kwh_per_kw_default": 1600,
+      "annual_degradation_rate": 0.005,
+      "system_lifespan_years": 25
+    },
+    "installation_cost_per_kw_inr": {
+      "residential": {
+        "min": 50000,
+        "max": 55000,
+        "default": 52500
+      },
+      "industrial": {
+        "min": 40000,
+        "max": 45000,
+        "default": 42500
+      },
+      "institutional": {
+        "min": 42000,
+        "max": 47000,
+        "default": 44000
+      }
+    },
+    "environmental_impact": {
+      "grid_emission_factor_kg_co2_per_kwh": 0.82,
+      "trees_equivalent_per_ton_co2": 45
+    }
+  },
+  "fintech_defaults": {
+    "net_metering_enabled": true,
+    "annual_tariff_escalation_rate": 0.03,
+    "annual_om_cost_pct_of_capex": 0.01,
+    "discount_rate": 0.08
+  }
+}
