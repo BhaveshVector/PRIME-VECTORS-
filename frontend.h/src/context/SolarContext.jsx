@@ -384,6 +384,23 @@ export function SolarProvider({ children }) {
             model: backendHealth?.model || 'gemini-3.5-flash-lite',
             source: backendRes.source || 'render_backend_vision',
           };
+        } else if (!settings.useMockData && !getConfiguredGeminiKey(settings.geminiApiKey)) {
+          const backendRes = await analyzeRoofWithBackend(
+            {
+              lat: activeBuilding.coordinates.lat,
+              lng: activeBuilding.coordinates.lng,
+            },
+            settings.apiBaseUrl
+          );
+          result = {
+            usable_percent: backendRes.usable_percent,
+            obstacles: backendRes.obstacles || [],
+            shadow_risk: backendRes.shadow_risk || 'Low',
+            recommended_tilt_deg: activeBuilding.roof.tiltDeg,
+            summary: `Analyzed via Render backend (${backendRes.source}). Upload a rooftop photo for live Gemini Vision obstacle inspection.`,
+            model: backendHealth?.model || 'gemini-3.5-flash-lite',
+            source: backendRes.source || 'render_backend',
+          };
         } else {
           result = await analyzeRooftopWithGemini({
             building: activeBuilding,

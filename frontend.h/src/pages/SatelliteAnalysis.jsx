@@ -32,6 +32,7 @@ export function SatelliteAnalysis() {
     geminiLoading,
     activeGeminiInsight,
     runGeminiVisionAnalysis,
+    backendHealth,
     settings,
     notify,
   } = useSolar();
@@ -247,7 +248,11 @@ export function SatelliteAnalysis() {
                   Google AI Studio Vision
                 </h4>
                 <span className="rounded-full bg-[#5BA898]/20 px-2 py-0.5 font-mono text-[10px] text-[#5BA898]">
-                  {settings.geminiApiKey ? 'Key Active' : 'No Key'}
+                  {backendHealth?.vision_ready
+                    ? 'Render Vision Ready'
+                    : settings.geminiApiKey
+                      ? 'Key Active'
+                      : 'Fallback'}
                 </span>
               </div>
 
