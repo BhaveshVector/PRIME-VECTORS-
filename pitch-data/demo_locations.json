@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "city": "Jaipur, Rajasthan, India",
+    "purpose": "Quick-Jump Dropdown presets for Dubey's 3D/Satellite Map UI",
+    "tip_for_stage_demo": "Pre-load these 3 exact coordinates in a dropdown so there is zero lag or zooming time wasted on stage."
+  },
+  "locations": [
+    {
+      "id": "res_malviya_nagar",
+      "label": "1. Residential — Malviya Nagar House (Jaipur)",
+      "category": "residential",
+      "lat": 26.8535,
+      "lng": 75.8311,
+      "recommended_zoom": 19,
+      "pitch_deg": 45,
+      "bearing_deg": 0,
+      "expected_roof_type": "Clean flat RCC residential rooftop with visible overhead water tank obstacle",
+      "demo_presets": {
+        "gross_roof_area_sqm": 120,
+        "obstacle_area_sqm": 25,
+        "usable_roof_area_sqm": 95,
+        "recommended_capacity_kw": 5,
+        "tariff_inr_per_kwh": 7.5
+      },
+      "backup_coordinate": {
+        "name": "Vaishali Nagar Residential Block, Jaipur",
+        "lat": 26.9126,
+        "lng": 75.7441
+      }
+    },
+    {
+      "id": "ind_sitapura",
+      "label": "2. Industrial — Sitapura Industrial Area Shed (Jaipur)",
+      "category": "industrial",
+      "lat": 26.7840,
+      "lng": 75.8278,
+      "recommended_zoom": 18,
+      "pitch_deg": 40,
+      "bearing_deg": 15,
+      "expected_roof_type": "Large industrial/convention warehouse roof in Sitapura Industrial Area (JECC / RIICO corridor)",
+      "demo_presets": {
+        "gross_roof_area_sqm": 1400,
+        "obstacle_area_sqm": 150,
+        "usable_roof_area_sqm": 1250,
+        "recommended_capacity_kw": 100,
+        "tariff_inr_per_kwh": 10.0
+      },
+      "backup_coordinates": [
+        {
+          "name": "IT Park / Genpact Sitapura Industrial Area",
+          "lat": 26.7795,
+          "lng": 75.8403
+        },
+        {
+          "name": "Jhotwara Industrial Area, Jaipur",
+          "lat": 26.9586,
+          "lng": 75.7528
+        }
+      ]
+    },
+    {
+      "id": "inst_mnit_jaipur",
+      "label": "3. Institutional — MNIT Jaipur Academic Block",
+      "category": "institutional",
+      "lat": 26.8622,
+      "lng": 75.8156,
+      "recommended_zoom": 18,
+      "pitch_deg": 45,
+      "bearing_deg": -20,
+      "expected_roof_type": "Large institutional campus rooftop (Prabha Bhawan / JLN Marg) with AC chillers, stairwells & partial parapet shadows",
+      "demo_presets": {
+        "gross_roof_area_sqm": 900,
+        "obstacle_area_sqm": 180,
+        "usable_roof_area_sqm": 720,
+        "recommended_capacity_kw": 60,
+        "tariff_inr_per_kwh": 9.5
+      },
+      "backup_coordinate": {
+        "name": "SMS Hospital & Medical College Complex, Jaipur",
+        "lat": 26.9196,
+        "lng": 75.8146
+      }
+    }
+  ]
+}
