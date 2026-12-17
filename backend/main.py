@@ -1,14 +1,37 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
-from typing import List, Literal, Optional
+import csv
+import io
+import json
+from pathlib import Path
+from typing import Any, Dict, Literal, Optional
 
-app = FastAPI(title="Solar ROI API", version="1.0.0")
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, Form, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from services.irradiance import get_annual_yield_per_kw
+from services.roi_engine import calculate_roi_metrics
+from services.vision import (
+    MAX_IMAGE_BYTES,
+    MODEL_NAME,
+    analyze_roof_base64,
+    analyze_roof_image_bytes,
+    fallback_roof_response,
+    is_vision_ready,
+)
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_FILE = BASE_DIR / "data" / "jaipur_data.json"
+
+load_dotenv(BASE_DIR / ".env")
+
+app = FastAPI(title="Solar ROI API", version="1.2.0")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -19,6 +42,11 @@ class ROIRequest(BaseModel):
     usable_percent: float = Field(78.0, ge=10, le=100)
     building_type: Literal["residential", "industrial"] = "residential"
     monthly_bill_inr: float = Field(..., gt=0)
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    tax_rate: Optional[float] = Field(None, ge=0, le=1)
+    put_to_use_180_days: bool = True
+    use_live_irradiance: bool = False
 
 
 class AnalyzeRoofRequest(BaseModel):
@@ -27,130 +55,109 @@ class AnalyzeRoofRequest(BaseModel):
     lng: Optional[float] = None
 
 
+def load_jaipur_data() -> Dict[str, Any]:
+    """Load Jaipur solar constants and demo locations from decoupled JSON config."""
+    with DATA_FILE.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _compute_roi(data: ROIRequest) -> Dict[str, Any]:
+    cfg = load_jaipur_data()
+    default_yield = float(cfg["solar_yield_kwh_per_kw_year"])
+    annual_yield_per_kw, yield_source = get_annual_yield_per_kw(
+        lat=data.lat,
+        lng=data.lng,
+        default_yield=default_yield,
+        use_live=data.use_live_irradiance,
+    )
+    return calculate_roi_metrics(
+        area_sqm=data.area_sqm,
+        usable_percent=data.usable_percent,
+        building_type=data.building_type,
+        monthly_bill_inr=data.monthly_bill_inr,
+        cfg=cfg,
+        annual_yield_per_kw=annual_yield_per_kw,
+        yield_source=yield_source,
+        tax_rate=data.tax_rate,
+        put_to_use_180_days=data.put_to_use_180_days,
+    )
+
+
 @app.get("/")
 def health_check():
-    return {"status": "ok", "service": "Solar ROI Backend Live"}
+    cfg = load_jaipur_data()
+    return {
+        "status": "ok",
+        "service": "Solar ROI Backend Live",
+        "vision_ready": is_vision_ready(),
+        "model": MODEL_NAME,
+        "locations_count": len(cfg.get("locations", [])),
+    }
 
 
 @app.post("/api/calculate-roi")
 def calculate_roi(data: ROIRequest):
-    usable_area = data.area_sqm * (data.usable_percent / 100.0)
-    panel_count = max(1, int(usable_area / 2.6))
-    capacity_kw = round(panel_count * 0.55, 2)
-    annual_kwh = round(capacity_kw * 1500, 1)
-
-    cost_per_kw = 55000 if data.building_type == "residential" else 48000
-    installation_cost = round(capacity_kw * cost_per_kw)
-
-    tax_benefit_inr = 0
-    if data.building_type == "residential":
-        if capacity_kw < 2:
-            subsidy_inr = 30000
-        elif capacity_kw < 3:
-            subsidy_inr = 60000
-        else:
-            subsidy_inr = 78000
-    else:
-        subsidy_inr = 0
-        tax_benefit_inr = round(installation_cost * 0.40 * 0.25)
-
-    net_cost = max(0, installation_cost - subsidy_inr - tax_benefit_inr)
-
-    tariff_per_kwh = 8.0 if data.building_type == "residential" else 9.5
-    max_annual_bill_savings = data.monthly_bill_inr * 12
-    year1_savings = min(annual_kwh * tariff_per_kwh, max_annual_bill_savings)
-
-    yearly_cashflow: List[dict] = []
-    cumulative = -net_cost
-    payback_years = 25.0
-    payback_found = False
-
-    for year in range(1, 26):
-        degradation = (1 - 0.005) ** (year - 1)
-        escalation = (1 + 0.03) ** (year - 1)
-        yearly_saving = round(year1_savings * degradation * escalation)
-        cumulative += yearly_saving
-
-        if not payback_found and cumulative >= 0:
-            prev_cum = cumulative - yearly_saving
-            fraction = abs(prev_cum) / yearly_saving if yearly_saving else 0
-            payback_years = round((year - 1) + fraction, 1)
-            payback_found = True
-
-        yearly_cashflow.append({
-            "year": year,
-            "savings_inr": yearly_saving,
-            "cumulative_cashflow_inr": round(cumulative),
-        })
-
-    co2_saved_tons = round((annual_kwh * 25 * 0.82) / 1000, 1)
-
-    return {
-        "panel_count": panel_count,
-        "capacity_kw": capacity_kw,
-        "annual_kwh": annual_kwh,
-        "installation_cost": installation_cost,
-        "subsidy_inr": subsidy_inr,
-        "tax_benefit_inr": tax_benefit_inr,
-        "net_cost": net_cost,
-        "payback_years": payback_years,
-        "co2_saved_tons": co2_saved_tons,
-        "yearly_cashflow": yearly_cashflow,
-    }
+    return _compute_roi(data)
 
 
 @app.post("/api/analyze-roof")
 def analyze_roof(data: AnalyzeRoofRequest):
+    return analyze_roof_base64(
+        image_base64=data.image_base64,
+        lat=data.lat,
+        lng=data.lng,
+    )
+
+
+@app.post("/api/analyze-roof-upload")
+async def analyze_roof_upload(
+    file: UploadFile = File(...),
+    lat: Optional[float] = Form(None),
+    lng: Optional[float] = Form(None),
+):
     try:
-        return {
-            "usable_percent": 78,
-            "obstacles": ["Parapet Wall", "Water Tank"],
-            "shadow_risk": "Low",
-            "source": "mock_fallback",
-        }
+        image_bytes = await file.read(MAX_IMAGE_BYTES + 1)
     except Exception:
-        return {
-            "usable_percent": 78,
-            "obstacles": ["Parapet Wall", "Water Tank"],
-            "shadow_risk": "Low",
-            "source": "safety_fallback",
-        }
+        return fallback_roof_response("safety_fallback")
+
+    if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
+        return fallback_roof_response("mock_fallback")
+
+    return analyze_roof_image_bytes(
+        image_bytes=image_bytes,
+        mime_type=file.content_type,
+        lat=lat,
+        lng=lng,
+    )
 
 
 @app.get("/api/demo-locations")
 def get_demo_locations():
+    cfg = load_jaipur_data()
     return {
-        "tariff_rates_inr": {
-            "residential": 8.0,
-            "industrial": 9.5,
-        },
-        "locations": [
-            {
-                "id": "home-vdn",
-                "name": "Vidyadhar Nagar Home",
-                "building_type": "residential",
-                "lat": 26.9612,
-                "lng": 75.7788,
-                "area_sqm": 120,
-                "monthly_bill_inr": 4500,
-            },
-            {
-                "id": "campus-kukas",
-                "name": "Arya College Campus (Kukas)",
-                "building_type": "industrial",
-                "lat": 27.0289,
-                "lng": 75.8938,
-                "area_sqm": 850,
-                "monthly_bill_inr": 150000,
-            },
-            {
-                "id": "factory-sitapura",
-                "name": "Sitapura Industrial Unit",
-                "building_type": "industrial",
-                "lat": 26.7824,
-                "lng": 75.8266,
-                "area_sqm": 600,
-                "monthly_bill_inr": 95000,
-            },
-        ],
+        "tariff_rates_inr": cfg["tariff_rates_inr"],
+        "locations": cfg["locations"],
     }
+
+
+@app.post("/api/export-csv")
+def export_csv(data: ROIRequest):
+    roi = _compute_roi(data)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["year", "savings_inr", "tax_saving_inr", "cumulative_cashflow_inr"])
+    for row in roi["yearly_cashflow"]:
+        writer.writerow(
+            [
+                row["year"],
+                row["savings_inr"],
+                row["tax_saving_inr"],
+                row["cumulative_cashflow_inr"],
+            ]
+        )
+    buffer.seek(0)
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="solar_roi_cashflow.csv"'},
+    )
