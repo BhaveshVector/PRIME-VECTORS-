@@ -2,7 +2,7 @@ import csv
 import io
 import json
 from pathlib import Path
-from typing import Any, Dict, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, UploadFile
@@ -37,6 +37,11 @@ app.add_middleware(
 )
 
 
+class ExcludedZone(BaseModel):
+    label: str = "No-Go Zone"
+    area_sqm: float = Field(..., ge=0)
+
+
 class ROIRequest(BaseModel):
     area_sqm: float = Field(..., gt=0, description="Total rooftop area in sq. meters")
     usable_percent: float = Field(78.0, ge=10, le=100)
@@ -48,6 +53,7 @@ class ROIRequest(BaseModel):
     put_to_use_180_days: bool = True
     use_live_irradiance: bool = False
     size_to_bill: bool = True
+    excluded_zones: List[ExcludedZone] = Field(default_factory=list)
 
 
 class AnalyzeRoofRequest(BaseModel):
@@ -71,8 +77,16 @@ def _compute_roi(data: ROIRequest) -> Dict[str, Any]:
         default_yield=default_yield,
         use_live=data.use_live_irradiance,
     )
-    return calculate_roi_metrics(
-        area_sqm=data.area_sqm,
+    total_excluded_sqm = round(sum(z.area_sqm for z in data.excluded_zones), 2)
+    if total_excluded_sqm <= 0:
+        effective_area_sqm = round(data.area_sqm, 2)
+    elif data.area_sqm >= 10.0:
+        effective_area_sqm = max(10.0, round(data.area_sqm - total_excluded_sqm, 2))
+    else:
+        effective_area_sqm = max(1.0, round(data.area_sqm - total_excluded_sqm, 2))
+
+    result = calculate_roi_metrics(
+        area_sqm=effective_area_sqm,
         usable_percent=data.usable_percent,
         building_type=data.building_type,
         monthly_bill_inr=data.monthly_bill_inr,
@@ -83,6 +97,9 @@ def _compute_roi(data: ROIRequest) -> Dict[str, Any]:
         put_to_use_180_days=data.put_to_use_180_days,
         size_to_bill=data.size_to_bill,
     )
+    result["total_excluded_sqm"] = total_excluded_sqm
+    result["effective_roof_area_sqm"] = effective_area_sqm
+    return result
 
 
 @app.get("/")

@@ -136,6 +136,64 @@ def test_calculate_roi_size_to_bill_behavior():
     assert maxed["payback_years"] == 15.6
 
 
+def test_calculate_roi_and_export_csv_excluded_zones():
+    base_payload = {
+        "area_sqm": 120,
+        "usable_percent": 78,
+        "building_type": "residential",
+        "monthly_bill_inr": 4500,
+        "size_to_bill": False,
+    }
+    res_omitted = client.post("/api/calculate-roi", json=base_payload)
+    res_empty = client.post(
+        "/api/calculate-roi", json={**base_payload, "excluded_zones": []}
+    )
+    assert res_omitted.status_code == 200
+    assert res_empty.status_code == 200
+    empty_body = res_empty.json()
+    assert empty_body == res_omitted.json()
+    assert empty_body["total_excluded_sqm"] == 0.0
+    assert empty_body["effective_roof_area_sqm"] == 120.0
+    assert empty_body["panel_count"] == 36
+
+    # Exclude 28 sqm (18 + 10) from 120 sqm -> effective_roof_area_sqm == 92.0
+    zones = [
+        {"label": "Water Tank", "area_sqm": 18.0},
+        {"area_sqm": 10.0},
+    ]
+    res_excluded = client.post(
+        "/api/calculate-roi", json={**base_payload, "excluded_zones": zones}
+    )
+    assert res_excluded.status_code == 200
+    excl_body = res_excluded.json()
+    assert excl_body["total_excluded_sqm"] == 28.0
+    assert excl_body["effective_roof_area_sqm"] == 92.0
+    assert excl_body["panel_count"] == 27  # int(92.0 * 0.78 / 2.6)
+
+    # Floor clamp at 10.0 sqm when excluded area exceeds roof area - 10
+    res_floor = client.post(
+        "/api/calculate-roi",
+        json={**base_payload, "excluded_zones": [{"label": "HVAC", "area_sqm": 115.0}]},
+    )
+    assert res_floor.status_code == 200
+    assert res_floor.json()["total_excluded_sqm"] == 115.0
+    assert res_floor.json()["effective_roof_area_sqm"] == 10.0
+
+    # Negative zone area is rejected with 422
+    res_neg = client.post(
+        "/api/calculate-roi",
+        json={**base_payload, "excluded_zones": [{"area_sqm": -2.0}]},
+    )
+    assert res_neg.status_code == 422
+
+    # /api/export-csv also accepts excluded_zones
+    res_csv = client.post(
+        "/api/export-csv", json={**base_payload, "excluded_zones": zones}
+    )
+    assert res_csv.status_code == 200
+    assert res_csv.headers["content-type"].startswith("text/csv")
+
+
 def test_industrial_wdv_ad_schedule():
     payload = {
         "area_sqm": 100,
