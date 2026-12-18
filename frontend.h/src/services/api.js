@@ -224,6 +224,8 @@ export function mapBackendRoiResponse(data, buildingType = 'residential') {
     roiPercentage: roiPct,
     irrApproxPct: irrApprox,
     co2Saved25YrTons: data.co2_saved_tons,
+    total_excluded_sqm: data.total_excluded_sqm,
+    effective_roof_area_sqm: data.effective_roof_area_sqm,
     yearlyCashFlow,
   };
 }

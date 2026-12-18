@@ -28,7 +28,11 @@ export function FinancialROI() {
     setUseLiveIrradiance,
     exportCsvFromBackend,
     settings,
+    excludedZones,
+    updateExcludedZones,
   } = useSolar();
+  const [zoneLabel, setZoneLabel] = React.useState('');
+  const [zoneArea, setZoneArea] = React.useState('');
 
   const isBackendMode = !settings.useMockData;
   const buildingType = roiParams.buildingType || activeBuilding.buildingType || 'residential';
@@ -114,6 +118,14 @@ export function FinancialROI() {
       </div>
 
       {/* Top Financial Summary KPIs */}
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs">
+        <strong className="text-red-800">No-Go Areas</strong>
+        <input aria-label="No-Go area label" placeholder="Sitting Area" value={zoneLabel} onChange={(e) => setZoneLabel(e.target.value)} className="rounded border px-2 py-1" />
+        <input aria-label="No-Go area in square meters" type="number" min="0.1" step="0.1" placeholder="Area (m²)" value={zoneArea} onChange={(e) => setZoneArea(e.target.value)} className="w-28 rounded border px-2 py-1" />
+        <button type="button" onClick={() => { const area = Number(zoneArea); if (!zoneLabel.trim() || !Number.isFinite(area) || area <= 0) return; updateExcludedZones([...excludedZones, { label: zoneLabel.trim(), area_sqm: area }]); setZoneLabel(''); setZoneArea(''); }} className="rounded bg-red-700 px-3 py-1.5 font-semibold text-white">+ Add No-Go Area</button>
+        {excludedZones.map((zone, index) => <span key={`${zone.label}-${index}`} className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-red-800">{zone.label}: {zone.area_sqm} m² <button type="button" aria-label={`Remove ${zone.label}`} onClick={() => updateExcludedZones(excludedZones.filter((_, i) => i !== index))} className="font-bold">×</button></span>)}
+      </div>
+      {(roiResult.total_excluded_sqm !== undefined || roiResult.effective_roof_area_sqm !== undefined) && <div className="inline-flex rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-800">Excluded: {formatNumber(roiResult.total_excluded_sqm ?? 0)} m² | Effective Roof: {formatNumber(roiResult.effective_roof_area_sqm ?? 0)} m²</div>}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-xl border border-solar-border bg-solar-card p-4 shadow-panel">
           <p className="text-[11px] uppercase tracking-wider text-solar-muted">Net Investment</p>

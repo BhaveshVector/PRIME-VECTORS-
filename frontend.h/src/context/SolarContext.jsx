@@ -49,6 +49,11 @@ export function SolarProvider({ children }) {
   const [backendHealth, setBackendHealth] = useState(null); // null | { ok, service, vision_ready, model, locations_count }
   const [useLiveIrradiance, setUseLiveIrradiance] = useState(false);
   const [backendRoiMap, setBackendRoiMap] = useState({});
+  const [excludedZonesByBuilding, setExcludedZonesByBuilding] = useState({});
+  const excludedZones = excludedZonesByBuilding[activeBuildingId] || [];
+  const updateExcludedZones = useCallback((zones) => {
+    setExcludedZonesByBuilding((prev) => ({ ...prev, [activeBuildingId]: zones }));
+  }, [activeBuildingId]);
   const [roiSyncing, setRoiSyncing] = useState(false);
   const [geminiLoading, setGeminiLoading] = useState(false);
   const [geminiInsights, setGeminiInsights] = useState({});
@@ -201,6 +206,7 @@ export function SolarProvider({ children }) {
             tax_rate: roiParams.taxRate ?? 0.25,
             put_to_use_180_days: roiParams.putToUse180Days ?? true,
             use_live_irradiance: useLiveIrradiance,
+            excluded_zones: excludedZones,
           },
           settings.apiBaseUrl
         );
@@ -238,6 +244,7 @@ export function SolarProvider({ children }) {
     roiParams.taxRate,
     roiParams.putToUse180Days,
     useLiveIrradiance,
+    excludedZones,
   ]);
 
   const markAllNotificationsRead = useCallback(() => {
@@ -338,35 +345,19 @@ export function SolarProvider({ children }) {
   }, [panelLayout.installedCapacityKw, panelLayout.panelCount, updateRoiParams, notify]);
 
   /**
-   * Routes uploaded rooftop image directly through Render backend (/api/analyze-roof-upload)
+   * Sends uploaded rooftop image as base64 through Render backend (/api/analyze-roof)
    * when backend is connected, or falls back to direct Gemini Vision API.
    */
   const runGeminiVisionAnalysis = useCallback(
     async (imagePayload = null) => {
+      if (!imagePayload?.base64) {
+        notify('Photo Required', 'Please upload a roof photo first.', 'warning');
+        return null;
+      }
       setGeminiLoading(true);
       try {
         let result;
-        if (!settings.useMockData && imagePayload?.file) {
-          const backendRes = await analyzeRoofWithBackend(
-            {
-              file: imagePayload.file,
-              lat: activeBuilding.coordinates.lat,
-              lng: activeBuilding.coordinates.lng,
-            },
-            settings.apiBaseUrl
-          );
-          result = {
-            usable_percent: backendRes.usable_percent,
-            obstacles: backendRes.obstacles || [],
-            shadow_risk: backendRes.shadow_risk || 'Low',
-            recommended_tilt_deg: activeBuilding.roof.tiltDeg,
-            summary: `Analyzed via Render backend (${backendRes.source}). Detected ${
-              (backendRes.obstacles || []).length
-            } rooftop obstacles.`,
-            model: backendHealth?.model || 'gemini-3.5-flash-lite',
-            source: backendRes.source || 'render_backend_vision',
-          };
-        } else if (!settings.useMockData && imagePayload?.base64) {
+        if (!settings.useMockData) {
           const backendRes = await analyzeRoofWithBackend(
             {
               imageBase64: imagePayload.base64,
@@ -486,6 +477,7 @@ export function SolarProvider({ children }) {
           tax_rate: roiParams.taxRate ?? 0.25,
           put_to_use_180_days: roiParams.putToUse180Days ?? true,
           use_live_irradiance: useLiveIrradiance,
+          excluded_zones: excludedZones,
         },
         settings.apiBaseUrl
       );
@@ -493,7 +485,7 @@ export function SolarProvider({ children }) {
     } catch (err) {
       notify('CSV Export Failed', err?.message || 'Could not export CSV from backend.', 'error');
     }
-  }, [activeBuilding, roiParams, useLiveIrradiance, settings.apiBaseUrl, notify]);
+  }, [activeBuilding, roiParams, useLiveIrradiance, excludedZones, settings.apiBaseUrl, notify]);
 
   const value = {
     buildings,
@@ -506,6 +498,8 @@ export function SolarProvider({ children }) {
     runBuildingAnalysis,
     roiParams,
     roiResult,
+    excludedZones,
+    updateExcludedZones,
     roiSyncing,
     updateRoiParams,
     resetRoiParams,

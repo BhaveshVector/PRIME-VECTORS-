@@ -41,19 +41,21 @@ export function SatelliteAnalysis() {
   const [showObstacles, setShowObstacles] = useState(true);
   const [showMeasurements, setShowMeasurements] = useState(true);
   const [layerMode, setLayerMode] = useState(undefined);
+  const [imageBase64, setImageBase64] = useState('');
 
   const handleImageUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      notify('Unsupported Image', 'Please upload a JPEG, PNG, or WEBP rooftop photo.', 'warning');
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      notify('Unsupported Image', 'Please upload a JPEG or PNG rooftop photo.', 'warning');
       return;
     }
     const reader = new FileReader();
     reader.onload = async () => {
       const dataUrl = String(reader.result || '');
       const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      await runGeminiVisionAnalysis({ file, base64, mimeType: file.type });
+      setImageBase64(base64);
+      await runGeminiVisionAnalysis({ base64, mimeType: file.type });
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -276,7 +278,7 @@ export function SatelliteAnalysis() {
                 <button
                   type="button"
                   disabled={geminiLoading}
-                  onClick={() => runGeminiVisionAnalysis()}
+                  onClick={() => imageBase64 ? runGeminiVisionAnalysis({ base64: imageBase64, mimeType: 'image/jpeg' }) : notify('Photo Required', 'Please upload a roof photo first.', 'warning')}
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5BA898] px-2.5 py-2 text-[11px] font-semibold text-[#080809] transition hover:bg-[#6fb8a9] disabled:opacity-60"
                 >
                   {geminiLoading ? (
@@ -298,7 +300,7 @@ export function SatelliteAnalysis() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/png, image/jpeg"
                   onChange={handleImageUpload}
                   className="hidden"
                 />
